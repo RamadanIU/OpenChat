@@ -1,0 +1,10 @@
+model gemini-3.8-flash-tts
+ok chunk 0 [0, 1, 2, 3, 4, 5] 2085
+model gemini-3.8-flash-tts
+ok chunk 1 [6, 7, 8, 9, 10, 11, 12, 13, 14] 2177
+model gemini-3.8-flash-tts
+ok chunk 2 [15, 16, 17, 18, 19, 20, 21, 22] 2216
+model gemini-3.8-flash-tts
+ok chunk 3 [23, 24, 25, 26, 27, 28, 29, 30] 1973
+model gemini-3.8-flash-tts
+ok chunk 4 [31, 32, 33, 34, 35, 36, 37] 2145
