@@ -1,0 +1,9 @@
+[
+ {"id": "n1", "char": "narrator", "text": "Последний финик... и его хочет не только Юсуф!", "style": "brisk, playful, intriguing, a bit faster"},
+ {"id": "m1", "char": "maryam", "text": "А финики уже закончились?..", "style": "soft, hopeful but a little disappointed, voice trails off"},
+ {"id": "y1", "char": "yusuf", "text": "Э-э... закончились!", "style": "nervous, hesitant, quickly pretending, slightly cheeky"},
+ {"id": "m2", "char": "maryam", "text": "Ничего...", "style": "very quiet, sad, resigned, almost a whisper"},
+ {"id": "n2", "char": "narrator", "text": "И тут Юсуф вспомнил, чему учил дедушка.", "style": "gentle, with a hint of realization, slightly slower"},
+ {"id": "h1", "char": "hasan", "text": "Не уверует никто из вас, пока не пожелает брату того же, что желает себе.", "style": "serious, tender and warm, slow and clear, with a small pause after the comma"},
+ {"id": "m3", "char": "maryam", "text": "Спасибо, Юсуф!", "style": "joyful, bright, happy"}
+]

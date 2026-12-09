@@ -1,0 +1,9 @@
+[
+ {"id": "l1", "char": "narrator", "text": "Ой-ой... Что же теперь будет?", "style": "worried and hushed, quick"},
+ {"id": "l2", "char": "hasan", "text": "Юсуф, а где ваза?", "style": "gently curious"},
+ {"id": "l3", "char": "yusuf", "text": "Это... это Финик!", "style": "nervous, hesitant, blurting it out"},
+ {"id": "l4", "char": "narrator", "text": "Но на сердце у Юсуфа стало тяжело", "style": "quiet and sad, a bit slower"},
+ {"id": "l5", "char": "yusuf", "text": "Дедушка... это я разбил вазу. Прости меня", "style": "quiet, ashamed but sincere, softer"},
+ {"id": "l6", "char": "hasan", "text": "Правдивость ведёт к добру. Ваза — просто вещь, а честность дороже", "style": "warm, gentle and wise, with a short pause between the two sentences"},
+ {"id": "l7", "char": "yusuf", "text": "И тебя прости, Финик", "style": "warm and relieved"}
+]

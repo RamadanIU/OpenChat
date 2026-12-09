@@ -1,0 +1,50 @@
+{
+ "l01": {
+  "char": "yusuf",
+  "wav": "shorts/s03_bismillah/work/tts/l01.wav",
+  "dur": 1.95,
+  "text": "Я самый голодный!"
+ },
+ "l02": {
+  "char": "hasan",
+  "wav": "shorts/s03_bismillah/work/tts/l02.wav",
+  "dur": 3.94,
+  "text": "Юсуф, а ты ничего не забыл?"
+ },
+ "l03": {
+  "char": "yusuf",
+  "wav": "shorts/s03_bismillah/work/tts/l03.wav",
+  "dur": 2.82,
+  "text": "Забыл... что?"
+ },
+ "l04": {
+  "char": "yusuf",
+  "wav": "shorts/s03_bismillah/work/tts/l04.wav",
+  "dur": 1.23,
+  "text": "Бисмиллях."
+ },
+ "l05": {
+  "char": "yusuf",
+  "wav": "shorts/s03_bismillah/work/tts/l05.wav",
+  "dur": 1.96,
+  "text": "Я забыл сказать!"
+ },
+ "l06": {
+  "char": "hasan",
+  "wav": "shorts/s03_bismillah/work/tts/l06.wav",
+  "dur": 10.83,
+  "text": "Если забыл в начале, скажи: Бисмилляхи аввалаху ва ахираху — с именем Аллаха в начале и в конце."
+ },
+ "l07": {
+  "char": "yusuf",
+  "wav": "shorts/s03_bismillah/work/tts/l07.wav",
+  "dur": 3.15,
+  "text": "Бисмилляхи аввалаху ва ахираху."
+ },
+ "l08": {
+  "char": "maryam",
+  "wav": "shorts/s03_bismillah/work/tts/l08.wav",
+  "dur": 6.37,
+  "text": "Бисмилляхи аввалаху ва ахираху."
+ }
+}

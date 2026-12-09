@@ -1,0 +1,8 @@
+[
+ {"id": "l01_no", "char": "yusuf", "text": "Не-е-ет!", "style": "A sudden loud cry of dismay from a small boy, long drawn-out 'Noooo', alarmed and horrified, loud but not screaming."},
+ {"id": "l02_angry", "char": "yusuf", "text": "Марьям! Я строил её целый час!", "style": "Hurt and angry, tense and sharp, a boy upset about his tower, raised voice, clipped words, frustrated."},
+ {"id": "l03_grandpa", "char": "hasan", "text": "Если рассердился стоя — сядь. Не гневайся.", "style": "Gentle, calm and caring, soft and slow, a loving piece of advice."},
+ {"id": "l04_audhu", "char": "yusuf", "text": "Аузу билляхи минаш-шайтанир-раджим.", "style": "Very serious, quiet and respectful, slow and steady, a calm settled voice after a deep breath, plain even recitation, no playfulness, no melody."},
+ {"id": "l05_sorry", "char": "maryam", "text": "Прости... Я хотела помочь.", "style": "Shy and apologetic, very quiet and small, a little sad, sincere."},
+ {"id": "l06_together", "char": "yusuf", "text": "Давай вместе. Будет ещё выше!", "style": "Calm and warm now, happy and kind, an inviting upbeat tone, relieved."}
+]

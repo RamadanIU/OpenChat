@@ -1,0 +1,44 @@
+{
+ "l1": {
+  "char": "narrator",
+  "wav": "shorts/s02_broken_vase/out/tts/l1.wav",
+  "dur": 1.94,
+  "text": "Ой-ой... Что же теперь будет?"
+ },
+ "l2": {
+  "char": "hasan",
+  "wav": "shorts/s02_broken_vase/out/tts/l2.wav",
+  "dur": 2.43,
+  "text": "Юсуф, а где ваза?"
+ },
+ "l3": {
+  "char": "yusuf",
+  "wav": "shorts/s02_broken_vase/out/tts/l3.wav",
+  "dur": 1.66,
+  "text": "Это... это Финик!"
+ },
+ "l4": {
+  "char": "narrator",
+  "wav": "shorts/s02_broken_vase/out/tts/l4.wav",
+  "dur": 3.87,
+  "text": "Но на сердце у Юсуфа стало тяжело"
+ },
+ "l5": {
+  "char": "yusuf",
+  "wav": "shorts/s02_broken_vase/out/tts/l5.wav",
+  "dur": 4.01,
+  "text": "Дедушка... это я разбил вазу. Прости меня"
+ },
+ "l6": {
+  "char": "hasan",
+  "wav": "shorts/s02_broken_vase/out/tts/l6.wav",
+  "dur": 7.47,
+  "text": "Правдивость ведёт к добру. Ваза — просто вещь, а честность дороже"
+ },
+ "l7": {
+  "char": "yusuf",
+  "wav": "shorts/s02_broken_vase/out/tts/l7.wav",
+  "dur": 1.96,
+  "text": "И тебя прости, Финик"
+ }
+}

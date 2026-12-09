@@ -1,0 +1,56 @@
+{
+ "l01": {
+  "char": "yusuf",
+  "wav": "shorts/s06_soup_again/out/voice/l01.wav",
+  "dur": 1.26,
+  "text": "Опять суп?!"
+ },
+ "l02": {
+  "char": "yusuf",
+  "wav": "shorts/s06_soup_again/out/voice/l02.wav",
+  "dur": 1.48,
+  "text": "Хочу пиццу!"
+ },
+ "l03": {
+  "char": "mom",
+  "wav": "shorts/s06_soup_again/out/voice/l03.wav",
+  "dur": 2.21,
+  "text": "Я варила его всё утро..."
+ },
+ "l04": {
+  "char": "hasan",
+  "wav": "shorts/s06_soup_again/out/voice/l04.wav",
+  "dur": 3.42,
+  "text": "Юсуф, а откуда этот суп?"
+ },
+ "l05": {
+  "char": "hasan",
+  "wav": "shorts/s06_soup_again/out/voice/l05.wav",
+  "dur": 7.29,
+  "text": "Аллах послал дождь, люди вырастили овощи, мама потратила своё утро."
+ },
+ "l06": {
+  "char": "hasan",
+  "wav": "shorts/s06_soup_again/out/voice/l06.wav",
+  "dur": 5.62,
+  "text": "Кто не благодарит людей, тот не благодарит Аллаха."
+ },
+ "l07": {
+  "char": "yusuf",
+  "wav": "shorts/s06_soup_again/out/voice/l07.wav",
+  "dur": 0.89,
+  "text": "Бисмиллях."
+ },
+ "l08": {
+  "char": "yusuf",
+  "wav": "shorts/s06_soup_again/out/voice/l08.wav",
+  "dur": 1.11,
+  "text": "Спасибо, мама!"
+ },
+ "l09": {
+  "char": "yusuf",
+  "wav": "shorts/s06_soup_again/out/voice/l09.wav",
+  "dur": 1.53,
+  "text": "Альхамдулиллях."
+ }
+}

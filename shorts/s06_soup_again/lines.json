@@ -1,0 +1,11 @@
+[
+ {"id": "l01", "char": "yusuf", "text": "Опять суп?!", "style": "whining and grumpy, spoiled and disappointed, a short bratty complaint"},
+ {"id": "l02", "char": "yusuf", "text": "Хочу пиццу!", "style": "pouting and demanding, whiny and stubborn, sulky"},
+ {"id": "l03", "char": "mom", "text": "Я варила его всё утро...", "style": "quietly hurt and a little sad, tired, soft, trailing off, not angry, from another room"},
+ {"id": "l04", "char": "hasan", "text": "Юсуф, а откуда этот суп?", "style": "gentle and curious, asking a thoughtful question, calm"},
+ {"id": "l05", "char": "hasan", "text": "Аллах послал дождь, люди вырастили овощи, мама потратила своё утро.", "style": "calm and thoughtful, naming one thing after another with small pauses, warm, a little faster"},
+ {"id": "l06", "char": "hasan", "text": "Кто не благодарит людей, тот не благодарит Аллаха.", "style": "serious, respectful and warm, slow, with gravity, no joking"},
+ {"id": "l07", "char": "yusuf", "text": "Бисмиллях.", "style": "quiet, serious and reverent, calm and mature, soft, no childish playfulness"},
+ {"id": "l08", "char": "yusuf", "text": "Спасибо, мама!", "style": "sincere and warm, heartfelt, a little softer than usual, a bit shy"},
+ {"id": "l09", "char": "yusuf", "text": "Альхамдулиллях.", "style": "quiet, serious and reverent, calm and grateful, soft, no excitement"}
+]

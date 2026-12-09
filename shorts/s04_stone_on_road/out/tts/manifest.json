@@ -1,0 +1,44 @@
+{
+ "l01": {
+  "char": "yusuf",
+  "wav": "shorts/s04_stone_on_road/out/tts/l01.wav",
+  "dur": 2.72,
+  "text": "Пусто! Как же я дам садаку?"
+ },
+ "l02": {
+  "char": "narrator",
+  "wav": "shorts/s04_stone_on_road/out/tts/l02.wav",
+  "dur": 4.81,
+  "text": "Юсуф очень хотел сделать доброе дело, но денег не было."
+ },
+ "l03": {
+  "char": "neighbor",
+  "wav": "shorts/s04_stone_on_road/out/tts/l03.wav",
+  "dur": 2.4,
+  "text": "Ох! Кто-нибудь споткнётся тут!"
+ },
+ "l04": {
+  "char": "neighbor",
+  "wav": "shorts/s04_stone_on_road/out/tts/l04.wav",
+  "dur": 2.89,
+  "text": "Спасибо, сынок! Да благословит тебя Аллах."
+ },
+ "l05": {
+  "char": "yusuf",
+  "wav": "shorts/s04_stone_on_road/out/tts/l05.wav",
+  "dur": 2.68,
+  "text": "Жаль, что у меня нет денег на садаку."
+ },
+ "l06": {
+  "char": "hasan",
+  "wav": "shorts/s04_stone_on_road/out/tts/l06.wav",
+  "dur": 8.88,
+  "text": "Убрать с дороги то, что мешает людям, — это садака. Каждое доброе дело — садака."
+ },
+ "l07": {
+  "char": "yusuf",
+  "wav": "shorts/s04_stone_on_road/out/tts/l07.wav",
+  "dur": 2.95,
+  "text": "Значит, я сегодня дал две садаки!"
+ }
+}

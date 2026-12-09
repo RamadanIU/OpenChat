@@ -1,0 +1,32 @@
+{
+ "l01_narr": {
+  "char": "narrator",
+  "wav": "shorts/s07_open_tap/out/tts/l01_narr.wav",
+  "dur": 3.44,
+  "text": "Юсуф помыл руки... а кран закрыть забыл."
+ },
+ "l02_yus": {
+  "char": "yusuf",
+  "wav": "shorts/s07_open_tap/out/tts/l02_yus.wav",
+  "dur": 2.93,
+  "text": "Финик, ты что? Куда ты меня тянешь?"
+ },
+ "l03_yus": {
+  "char": "yusuf",
+  "wav": "shorts/s07_open_tap/out/tts/l03_yus.wav",
+  "dur": 2.49,
+  "text": "Ой! Вода всё это время лилась!"
+ },
+ "l04_has": {
+  "char": "hasan",
+  "wav": "shorts/s07_open_tap/out/tts/l04_has.wav",
+  "dur": 7.39,
+  "text": "Вода — дар Аллаха. Аллах не любит расточительных."
+ },
+ "l05_yus": {
+  "char": "yusuf",
+  "wav": "shorts/s07_open_tap/out/tts/l05_yus.wav",
+  "dur": 1.59,
+  "text": "Спасибо, Финик!"
+ }
+}

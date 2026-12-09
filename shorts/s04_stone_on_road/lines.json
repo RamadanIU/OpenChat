@@ -1,0 +1,43 @@
+[
+ {
+  "id": "l01",
+  "char": "yusuf",
+  "text": "Пусто! Как же я дам садаку?",
+  "style": "Dismayed and worried, a little upset, quick."
+ },
+ {
+  "id": "l02",
+  "char": "narrator",
+  "text": "Юсуф очень хотел сделать доброе дело, но денег не было."
+ },
+ {
+  "id": "l03",
+  "char": "neighbor",
+  "text": "Ох! Кто-нибудь споткнётся тут!",
+  "style": "Startled, a bit annoyed, short exclamation."
+ },
+ {
+  "id": "l04",
+  "char": "neighbor",
+  "text": "Спасибо, сынок! Да благословит тебя Аллах.",
+  "style": "Warm, grateful and sincere."
+ },
+ {
+  "id": "l05",
+  "char": "yusuf",
+  "text": "Жаль, что у меня нет денег на садаку.",
+  "style": "Sad and quiet, subdued."
+ },
+ {
+  "id": "l06",
+  "char": "hasan",
+  "text": "Убрать с дороги то, что мешает людям, — это садака. Каждое доброе дело — садака.",
+  "style": "Serious, respectful and warm, a bit faster than usual, brisk and steady."
+ },
+ {
+  "id": "l07",
+  "char": "yusuf",
+  "text": "Значит, я сегодня дал две садаки!",
+  "style": "Overjoyed, excited, bright."
+ }
+]

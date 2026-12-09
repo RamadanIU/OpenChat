@@ -1,0 +1,44 @@
+{
+ "n1": {
+  "char": "narrator",
+  "wav": "shorts/s01_last_date/out/tts/n1.wav",
+  "dur": 3.89,
+  "text": "Последний финик... и его хочет не только Юсуф!"
+ },
+ "m1": {
+  "char": "maryam",
+  "wav": "shorts/s01_last_date/out/tts/m1.wav",
+  "dur": 3.72,
+  "text": "А финики уже закончились?.."
+ },
+ "y1": {
+  "char": "yusuf",
+  "wav": "shorts/s01_last_date/out/tts/y1.wav",
+  "dur": 2.04,
+  "text": "Э-э... закончились!"
+ },
+ "m2": {
+  "char": "maryam",
+  "wav": "shorts/s01_last_date/out/tts/m2.wav",
+  "dur": 1.34,
+  "text": "Ничего..."
+ },
+ "n2": {
+  "char": "narrator",
+  "wav": "shorts/s01_last_date/out/tts/n2.wav",
+  "dur": 4.19,
+  "text": "И тут Юсуф вспомнил, чему учил дедушка."
+ },
+ "h1": {
+  "char": "hasan",
+  "wav": "shorts/s01_last_date/out/tts/h1.wav",
+  "dur": 7.56,
+  "text": "Не уверует никто из вас, пока не пожелает брату того же, что желает себе."
+ },
+ "m3": {
+  "char": "maryam",
+  "wav": "shorts/s01_last_date/out/tts/m3.wav",
+  "dur": 1.85,
+  "text": "Спасибо, Юсуф!"
+ }
+}

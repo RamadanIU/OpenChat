@@ -1,0 +1,10 @@
+[
+ {"id": "l01_maryam_hook", "char": "maryam", "text": "Ты же обещал!", "style": "Pleading and insistent, a little hurt, gently urgent, said quickly."},
+ {"id": "l02_yusuf_oath", "char": "yusuf", "text": "После обеда поиграю с тобой в чаепитие. Обещаю!", "style": "Earnest and sincere, making a heartfelt promise, warm and clear, saying the last word with conviction."},
+ {"id": "l03_friend1", "char": "friend1", "text": "Юсуф!", "style": ""},
+ {"id": "l04_friend2", "char": "friend2", "text": "Идём играть в футбол!", "style": ""},
+ {"id": "l05_yusuf_hesitant", "char": "yusuf", "text": "Ну... Марьям... завтра поиграем?", "style": "Hesitant, sheepish and a little guilty, trailing off with short pauses, coaxing, rising question at the end."},
+ {"id": "l06_hasan", "char": "hasan", "text": "Соблюдайте обещания. За обещание спросят.", "style": "Serious, solemn and respectful, slow and measured, a short pause after the first sentence, gravity in the voice, gentle but weighty."},
+ {"id": "l07_yusuf_decide", "char": "yusuf", "text": "Ребята, я сегодня не могу. Я обещал сестре!", "style": "Calling out loudly to friends beyond the gate, firm, resolute, proud and kind, clear words."},
+ {"id": "l08_maryam_tea", "char": "maryam", "text": "Добро пожаловать на чай!", "style": "Delighted and cheerful, welcoming, bright and happy, like a little hostess."}
+]

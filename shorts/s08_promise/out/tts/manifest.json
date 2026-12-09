@@ -1,0 +1,50 @@
+{
+ "l01_maryam_hook": {
+  "char": "maryam",
+  "wav": "shorts/s08_promise/out/tts/l01_maryam_hook.wav",
+  "dur": 1.53,
+  "text": "Ты же обещал!"
+ },
+ "l02_yusuf_oath": {
+  "char": "yusuf",
+  "wav": "shorts/s08_promise/out/tts/l02_yusuf_oath.wav",
+  "dur": 3.38,
+  "text": "После обеда поиграю с тобой в чаепитие. Обещаю!"
+ },
+ "l03_friend1": {
+  "char": "friend1",
+  "wav": "shorts/s08_promise/out/tts/l03_friend1.wav",
+  "dur": 0.85,
+  "text": "Юсуф!"
+ },
+ "l04_friend2": {
+  "char": "friend2",
+  "wav": "shorts/s08_promise/out/tts/l04_friend2.wav",
+  "dur": 2.34,
+  "text": "Идём играть в футбол!"
+ },
+ "l05_yusuf_hesitant": {
+  "char": "yusuf",
+  "wav": "shorts/s08_promise/out/tts/l05_yusuf_hesitant.wav",
+  "dur": 3.09,
+  "text": "Ну... Марьям... завтра поиграем?"
+ },
+ "l06_hasan": {
+  "char": "hasan",
+  "wav": "shorts/s08_promise/out/tts/l06_hasan.wav",
+  "dur": 4.75,
+  "text": "Соблюдайте обещания. За обещание спросят."
+ },
+ "l07_yusuf_decide": {
+  "char": "yusuf",
+  "wav": "shorts/s08_promise/out/tts/l07_yusuf_decide.wav",
+  "dur": 4.19,
+  "text": "Ребята, я сегодня не могу. Я обещал сестре!"
+ },
+ "l08_maryam_tea": {
+  "char": "maryam",
+  "wav": "shorts/s08_promise/out/tts/l08_maryam_tea.wav",
+  "dur": 2.63,
+  "text": "Добро пожаловать на чай!"
+ }
+}

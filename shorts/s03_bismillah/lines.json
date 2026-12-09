@@ -1,0 +1,10 @@
+[
+ {"id": "l01", "char": "yusuf",  "text": "Я самый голодный!", "style": "Running in, eager and excited, a little out of breath."},
+ {"id": "l02", "char": "hasan",  "text": "Юсуф, а ты ничего не забыл?", "style": "Calm and kindly, a gentle hint, with a small pause after the name."},
+ {"id": "l03", "char": "yusuf",  "text": "Забыл... что?", "style": "Puzzled and slow, thinking out loud."},
+ {"id": "l04", "char": "yusuf",  "text": "Бисмиллях.", "style": "Serious, quiet and respectful, calm and unhurried, not playful."},
+ {"id": "l05", "char": "yusuf",  "text": "Я забыл сказать!", "style": "Embarrassed realisation, a little flustered."},
+ {"id": "l06", "char": "hasan",  "text": "Если забыл в начале, скажи: Бисмилляхи аввалаху ва ахираху — с именем Аллаха в начале и в конце.", "style": "Calm and kind; say the dua slowly, clearly and with reverence, in plain speech."},
+ {"id": "l07", "char": "yusuf",  "text": "Бисмилляхи аввалаху ва ахираху.", "style": "Serious, quiet and respectful, slow and clear, plain speech, not playful."},
+ {"id": "l08", "char": "maryam", "text": "Бисмилляхи аввалаху ва ахираху.", "style": "Serious, quiet and respectful, slow and clear, plain speech, not playful."}
+]

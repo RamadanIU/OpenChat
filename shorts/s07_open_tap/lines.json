@@ -1,0 +1,7 @@
+[
+ {"id": "l01_narr", "char": "narrator", "text": "Юсуф помыл руки... а кран закрыть забыл."},
+ {"id": "l02_yus", "char": "yusuf", "text": "Финик, ты что? Куда ты меня тянешь?", "style": "surprised and puzzled, being tugged along"},
+ {"id": "l03_yus", "char": "yusuf", "text": "Ой! Вода всё это время лилась!", "style": "shocked and alarmed, quick"},
+ {"id": "l04_has", "char": "hasan", "text": "Вода — дар Аллаха. Аллах не любит расточительных.", "style": "serious, calm and respectful, clear short pause between the two sentences"},
+ {"id": "l05_yus", "char": "yusuf", "text": "Спасибо, Финик!", "style": "warm, grateful and cheerful"}
+]
