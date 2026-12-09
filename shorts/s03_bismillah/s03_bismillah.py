@@ -143,10 +143,11 @@ def y_eat(t, u=None, **kw):
 
 Y_RAISED = y_seat(arm_a=(150, 30), item_a='spoon', item_a_rot=180, head_pitch=-0.1)
 Y_GRAB = y_seat(arm_a=(78, 18))
-Y_FOLDED = chars.hands_folded(facing=1).with_(sit=1.0, head_pitch=0.3, shoulders=0.1)
+FOLD = (-42, 148)                    # руки сложены перед грудью (ладони вместе)
+Y_FOLDED = chars.hands_folded(facing=1).with_(sit=1.0, head_pitch=0.3, shoulders=0.1, arm_a=FOLD, arm_b=FOLD)
 Y_DIP = y_seat(arm_a=(74, 20), item_a='spoon', item_a_rot=180)
 Y_SPOON_UP = y_eat(0, u=1.0)
-M_FOLD = chars.hands_folded(facing=-1).with_(sit=1.0)
+M_FOLD = chars.hands_folded(facing=-1).with_(sit=1.0, arm_a=FOLD, arm_b=FOLD)
 H_SEAT = chars.palms_on_table(facing=-1).with_(arm_a=(35, 55), arm_b=(10, 40))
 H_FINGER = chars.raise_finger(facing=-1).with_(sit=1.0, arm_a=(100, 78), arm_b=(10, 40))
 
@@ -158,7 +159,8 @@ def c_eat(t):
     return chars.cat_eat(t, facing=1, speed=F_EAT)
 
 
-C_FROZEN = chars.cat_paw_reach(1.0, facing=1).with_(tail_wag=1.5, ears=0.15)
+C_FROZEN = chars.cat_paw_reach(1.0, facing=1).with_(tail_wag=1.5, ears=0.15, paw=0.6, pitch=0.25, head_pitch=0.25)
+C_HEAD_PAW = CatPose(facing=1, pitch=0.2, paw=1.6, head_pitch=0.9, head_tilt=-6, ears=0.4, tail_wag=2)     # лапа на голове
 
 
 def c_straight(t):
@@ -212,13 +214,13 @@ def cam(*kf):
 # ====================================================================== БИТ 1: хук (0-2 с) - Юсуф со всех ног подбегает к столу и хватает ложку, наезд камеры
 def hook_xy(t):
     k = clamp01(t / 1.35)
-    x = lerp(-130, YX, 1 - (1 - k) ** 1.6)
+    x = lerp(-70, YX, 1 - (1 - k) ** 1.6)
     y = lerp(1568, YY, E(ramp(t, 0.5, 1.4)))
     return x, y, lerp(1.1, 1.0, E(k))
 
 
 def hook_phase(t):
-    return chars.step_phase(hook_xy(t)[0] + 130, 100.0)
+    return chars.step_phase(hook_xy(t)[0] + 70, 100.0)
 
 
 def hook_arm_run(t):
@@ -271,8 +273,8 @@ HOOK_CAM = [(0.0, 540, 1330, 1.0), (1.25, 450, 1350, 1.35), (1.45, 400, 1345, 1.
 
 
 def hook_sfx(b):
-    ev = [(t, 'step_carpet', 0.7) for t in hook_contacts()]
-    ev += [(0.12, 'whoosh', 0.5), (1.35, 'rustle_cloth', 0.45), (1.5, 'thump', 0.3), (1.68, 'spoon', 0.55)]
+    ev = [(t, 'step_carpet', 1.1) for t in hook_contacts()]
+    ev += [(0.12, 'whoosh', 0.8), (1.35, 'rustle_cloth', 0.7), (1.5, 'thump', 0.5), (1.68, 'spoon', 0.9)]
     return ev
 
 
@@ -312,10 +314,10 @@ def b_eat(c):
 
 
 def eat_sfx(b):
-    ev = [(0.0, 'chew', 0.5), (1.2, 'chew', 0.5), (2.4, 'chew', 0.45), (0.25, 'munch', 0.3), (1.5, 'munch', 0.3), (2.7, 'munch', 0.3)]
-    ev += [(0.1 + 0.9 * i, 'spoon', 0.3) for i in range(4)]
-    ev += [(t + H_T0, 'step_carpet', 0.45) for t in chars.footfalls(H_X0, H_X1, 0.0, H_T1 - H_T0, 80.0)]
-    ev += [(2.95, 'rustle_cloth', 0.4), (3.3, 'thump', 0.25)]
+    ev = [(0.0, 'chew', 1.4), (1.2, 'chew', 1.4), (2.4, 'chew', 1.3), (0.25, 'munch', 0.9), (1.5, 'munch', 0.9), (2.7, 'munch', 0.9)]
+    ev += [(0.1 + 0.9 * i, 'spoon', 0.9) for i in range(4)]
+    ev += [(t + H_T0, 'step_carpet', 0.8) for t in chars.footfalls(H_X0, H_X1, 0.0, H_T1 - H_T0, 80.0)]
+    ev += [(2.95, 'rustle_cloth', 0.6), (3.3, 'thump', 0.4)]
     return ev
 
 
@@ -378,7 +380,7 @@ def b_realize(c):
     cp = chars.lerp_cat(C_FROZEN, c_straight(t), E(ramp(t, 0.1, 0.6)))
     if t > ts + 0.1:
         k = E(ramp(t, ts + 0.1, ts + 0.3))
-        cp = chars.lerp_cat(c_straight(t), chars.cat_paw_on_head(facing=1, k=1.0), k)
+        cp = chars.lerp_cat(c_straight(t), C_HEAD_PAW, k)
     mp = M_FOLD.with_(head_tilt=4 * E(ramp(t, ts, ts + 0.5)) - 1)
     hp = H_SEAT.with_(head_tilt=1.5)
     spoon = SPOON_BOWL if t >= 0.4 else None
@@ -390,7 +392,7 @@ def b_realize(c):
 
 def realize_sfx(b):
     ts = b.line_t[1] + SLAP_OFF
-    return [(0.18, 'rustle_cloth', 0.3), (0.42, 'clink', 0.3), (ts, 'forehead_slap', 0.95), (ts + 0.2, 'meow_short', 0.8)]
+    return [(0.18, 'rustle_cloth', 0.5), (0.42, 'clink', 0.5), (ts, 'forehead_slap', 1.8), (ts + 0.2, 'meow_short', 1.0)]
 
 
 # ====================================================================== БИТ 6: Дедушка мягко поднимает палец, объясняет; все слушают
@@ -416,7 +418,7 @@ def b_repeat(c):
     yp = Y_FOLDED.with_(bob=1.2 * amp, head_pitch=0.2 + 0.05 * amp, item_a=None)
     mp = M_FOLD.with_(bob=1.0 * amp, head_pitch=0.12, head_turn=-0.2)
     cp = chars.lerp_cat(c_slouch(t), c_straight(t), E(ramp(t, 0.1, 0.8)))
-    hp = H_SEAT.with_(head_tilt=-1.0 + math.sin(t * 0.9))
+    hp = H_SEAT.with_(head_tilt=-1.0 + math.sin(t * 0.9), arm_a=(12, 45))      # руки Дедушки на коленях: из кадра не торчит рука на столе
     stage(c, yp, cp, mp, hp, spoon=SPOON_BOWL, mood='warm', amt=0.26)
 
 
@@ -426,7 +428,7 @@ BEATS = [
     pl.Beat('eat', b_eat, window=3.7, lead=0.0, pause=0.0, lines=[],
             cam=cam((0.0, 330, 1330, 1.7), (1.3, 245, 1345, 1.55), (2.3, 300, 1330, 1.5), (3.7, 560, 1300, 1.1)), sfx=eat_sfx),
     pl.Beat('ask', b_ask, window=3.0, lead=0.45, pause=0.3, lines=[L['l02']],
-            cam=cam((0.0, 560, 1295, 1.1), (4.6, 690, 1250, 1.38)), sfx=[(0.1, 'chew', 0.25), (1.0, 'spoon', 0.2), (2.0, 'spoon', 0.2)]),
+            cam=cam((0.0, 560, 1295, 1.1), (4.6, 690, 1250, 1.38)), sfx=[(0.1, 'chew', 0.7), (1.0, 'spoon', 0.5), (2.0, 'spoon', 0.5)]),
     pl.Beat('freeze', b_freeze, window=3.0, lead=0.6, pause=0.3, lines=[L['l03']], trans='hole', trans_dur=0.45,
             cam=cam((0.0, 250, 1330, 1.75), (4.0, 262, 1320, 1.9))),
     pl.Beat('realize', b_realize, window=3.5, lead=0.5, pause=0.7, lines=[L['l04'], L['l05']],

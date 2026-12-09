@@ -64,7 +64,7 @@ def moods(c):
     bd = bstart(c, 'build').t0
     red = 0.74 * ease(pk(T, a0 + 0.05, a0 + 1.05)) * (1 - 0.16 * ease(pk(T, g0, g0 + 4.0)))
     red *= 1 - ease(pk(T, l0 + 0.2, l0 + 2.9))
-    blue = 0.62 * ease(pk(T, l0 + 1.2, l0 + 4.0)) * (1 - 0.45 * ease(pk(T, bd, bd + 2.0)))
+    blue = 0.80 * ease(pk(T, l0 + 1.2, l0 + 4.0)) * (1 - 0.45 * ease(pk(T, bd, bd + 2.0)))
     return red, blue
 
 
@@ -76,7 +76,8 @@ def bg(c):
     else:
         c.back(ROOM)
     if blue > 0.01:
-        sets._moodwash(c.cv, 'calm', blue)
+        sets._moodwash(c.cv, 'calm', min(1.0, blue * 1.45))
+        sets._moodwash(c.cv, 'calm', 0.45 * blue)
     return red, blue
 
 
@@ -435,44 +436,41 @@ def sfx_audhu(b):
 
 
 # ------------------------------------------------------------------ БИТ 7: Марьям выглядывает и протягивает кубик
-SORRY_X = 466
-S_OUT, S_ARR, S_GIVE = 0.5, 2.0, 2.75
+SORRY_X = 506
+S_OUT, S_ARR, S_GIVE = 0.5, 2.1, 2.85
 
 
 def cam_sorry(t):
-    return sets.cam_keys(t, [(0.0, sets.Camera(600, 1262, 1.12)), (4.4, sets.Camera(590, 1252, 1.06))])
+    return sets.cam_keys(t, [(0.0, sets.Camera(610, 1262, 1.12)), (4.4, sets.Camera(590, 1252, 1.06))])
 
 
 def b_sorry(c):
     t, cv, T = c.t, c.cv, c.T
     bg(c)
     amp = c.talk('maryam')
-    # Юсуф сидит спокойно, голова поднята; принимает кубик после S_GIVE
-    hand_t = ease(pk(t, S_ARR + 0.15, S_GIVE))
-    cube_at_m = (SORRY_X - 78, FY - 52)
-    ysit = chars.sit_cross(facing=1).with_(arm_a=(14, 28), arm_b=(14, 28), lean=1.5, head_pitch=-0.05, shoulders=0.1)
-    if t > S_ARR + 0.15:
-        take = ease(pk(t, S_ARR + 0.2, S_GIVE))
-        back = ease(pk(t, S_GIVE + 0.05, S_GIVE + 0.7))
-        tgt = mixp((AU_X + 70, SIT_Y - 70), cube_at_m, take * (1 - back))
-        tgt = mixp(tgt, (AU_X + 72, SIT_Y - 120), back)
-        ysit = K.reach(YUSUF, ysit.with_(lean=1.5 + 5 * take * (1 - back)), AU_X, SIT_Y, 1.0, tgt, t)
-    # Марьям
+    # --- Марьям: выглядывает, выходит из-за подушки, идёт к Юсуфу, протягивает кубик
     if t < S_OUT:
-        mx, mp = M_HIDE_X, peek_pose(1.0, -4, 1.0 - 0.5 * ease(pk(t, 0.0, S_OUT))).with_(crouch=0.05 * ease(pk(t, 0.0, S_OUT)) * 0 - 0.0 + 0.3 * ease(pk(t, 0.0, S_OUT)) * 0)
-        mface = 1
+        k_ = ease(pk(t, 0.0, S_OUT))
+        mx, mp = M_HIDE_X, peek_pose(1.0, -4, 1.0 - 0.6 * k_).with_(crouch=0.0)
     else:
-        wk = ease(pk(t, S_OUT, S_ARR))
-        mx = lerp(M_HIDE_X, SORRY_X, wk)
-        dist = M_HIDE_X - mx
-        walking = t < S_ARR - 0.02
-        if walking:
-            mp = chars.walk(chars.step_phase(dist, 70.0), facing=-1, speed=0.9).with_(head_pitch=0.2, arm_a=(78, 8), arm_b=(18, 30), lean=1.5)
+        mx = lerp(M_HIDE_X, SORRY_X, ease(pk(t, S_OUT, S_ARR)))
+        if t < S_ARR - 0.02:
+            mp = chars.walk(chars.step_phase(M_HIDE_X - mx, 70.0), facing=-1, speed=0.9).with_(head_pitch=0.2, arm_a=(78, 8), arm_b=(18, 30), lean=1.5)
         else:
             give = 1 - ease(pk(t, S_GIVE, S_GIVE + 0.6))
-            mp = chars.hold_out(None, facing=-1).with_(arm_a=(lerp(26, 78, give), 8), arm_b=(14, 24), head_pitch=0.3 + 0.2 * (1 - give), head_tilt=-3 + 2.5 * amp, bob=1.5 * amp)
-        if t < S_GIVE:
-            mp = mp.with_(item_a='cube:' + K.CUBE_DYE)
+            mp = chars.hold_out(None, facing=-1).with_(arm_a=(lerp(26, 78, give), 8), arm_b=(14, 24), head_pitch=0.3 + 0.2 * (1 - give),
+                                                      head_tilt=-3 + 2.5 * amp, bob=1.5 * amp)
+    mh = MARYAM.anchor('hand_a', mx, MY, 1.0, mp, t)
+    # --- Юсуф сидит спокойно; тянется к кубику Марьям и берёт его
+    ysit = chars.sit_cross(facing=1).with_(arm_a=(14, 28), arm_b=(14, 28), lean=1.5, head_pitch=-0.05, shoulders=0.1)
+    if t > S_ARR + 0.1:
+        take = ease(pk(t, S_ARR + 0.15, S_GIVE))
+        back = ease(pk(t, S_GIVE + 0.05, S_GIVE + 0.7))
+        rest = (AU_X + 72, SIT_Y - 120)
+        tgt = mixp(mixp((AU_X + 72, SIT_Y - 60), (mh[0], mh[1]), take), rest, back)
+        ysit = K.reach(YUSUF, ysit.with_(lean=1.5 + 5 * take * (1 - back)), AU_X, SIT_Y, 1.0, tgt, t)
+    if t < S_GIVE:
+        mp = mp.with_(item_a=None)
     with c.world():
         items = []
         cat_p = chars.cat_tail_wag(t, facing=1, freq=1.4, amp=14).with_(ears=-0.2, head_turn=0.5)
@@ -482,12 +480,15 @@ def b_sorry(c):
         items.append((SIT_Y, lambda: YUSUF.draw(cv, AU_X, SIT_Y, 1.0, ysit, t)))
         items.append((1400, lambda: pile(cv)))
         draw_sorted(items)
-        if t >= S_GIVE:
+        if t < S_GIVE and t > S_ARR - 0.5:       # кубик на ладони у Марьям
+            K.draw_cube(cv, mh[0] - 4, mh[1] + 2, 0, K.CUBE_DYE)
+        elif t < S_ARR - 0.5:
+            K.draw_cube(cv, mh[0], mh[1] + 2, 0, K.CUBE_DYE)
+        else:
             hx, hy = YUSUF.anchor('hand_a', AU_X, SIT_Y, 1.0, ysit, t)
-            K.draw_cube(cv, hx + 4, hy + 26 * K.CUBE_SC - 8, 0, K.CUBE_DYE)
+            K.draw_cube(cv, hx + 4, hy + 2, 0, K.CUBE_DYE)
         if t < S_OUT + 0.2:
             sweat_icon(cv, M_HIDE_X, CT_ - 40, T, bstart(c, 'hide').t0 + 1.5, size=0.9, side=-1)
-        chars.icon(cv, 'sparks', *YUSUF.anchor('head_top', AU_X, SIT_Y, 1.0, ysit, t), T, t0=bstart(c, 'audhu').t0 + 0.0, t1=bstart(c, 'sorry').t0 + 0.2, size=0.95)
     c.front(ROOM)
 
 
@@ -498,22 +499,25 @@ def sfx_sorry(b):
 
 # ------------------------------------------------------------------ БИТ 8: строят вместе, кот кладёт мячик
 Y_HOME, M_HOME = 470, 676
-PLACE = [('y', 0.74), ('m', 1.30), ('y', 1.86), ('m', 2.42), ('y', 2.98), ('m', 3.54), ('y', 4.10)]
+PLACE = [('y', 0.66), ('m', 1.30), ('y', 1.86), ('m', 2.42), ('y', 2.98), ('m', 3.54), ('y', 4.10)]
 T_CAT_JUMP, T_CAT_LAND = 2.55, 3.2
 T_THROW, T_BALL_REST = 4.62, 5.12
 END_BUILD = 6.0
+SC_C = 26 * K.CUBE_SC           # половина высоты кубика (центр над основанием)
 
 
 def build_cubes():
     """Какие кубики из кучи берут Юсуф (слева) и Марьям (справа). Слот 0 - жёлтый кубик Марьям."""
-    pile_x = sorted(range(K.N_OLD), key=lambda i: K.collapse().rest[i][0])
-    left, right = pile_x[:3], pile_x[3:]
-    ys = [left[2], left[1], left[0]]            # Юсуф сначала берёт ближние к башне
-    ms = right[:]
-    return {2: ys[0], 4: ys[1], 6: ys[2], 1: ms[0], 3: ms[1], 5: ms[2]}
+    order = sorted(range(K.N_OLD), key=lambda i: K.collapse().rest[i][0])
+    left, right = order[:3], order[3:]
+    return {2: left[2], 4: left[1], 6: left[0], 1: right[0], 3: right[1], 5: right[2]}
 
 
 BUILD_PICK = build_cubes()
+
+
+def slot_col(k):
+    return K.CUBE_DYE if k == 0 else K.TOWER_COLS[BUILD_PICK[k] % len(K.TOWER_COLS)]
 
 
 def slot_xy(k):
@@ -522,20 +526,93 @@ def slot_xy(k):
 
 
 def tower_wobble(t):
-    tp = PLACE[-1][1]
-    d = t - tp
+    d = t - PLACE[-1][1]
     return 5.0 * pp.damped(d, 1.0, 2.3, 2.6) if d > 0 else 0.0
 
 
-def person_state(who, t):
-    """Юсуф ('y') или Марьям ('m') в build: позиция, поза, куда рисовать кубик в руке (или None)."""
+def person(who, t, T):
+    """Юсуф ('y') / Марьям ('m') в сцене стройки -> (x, y_ground, поза, центр кубика в руке или None, k_берёт_с_кучи)."""
     rig = YUSUF if who == 'y' else MARYAM
     home = Y_HOME if who == 'y' else M_HOME
     hf = 1 if who == 'y' else -1
     gy = FY + 6 if who == 'y' else MY + 4
+    hh = 236 if who == 'y' else 150            # высота руки при переноске
+    col = K.collapse()
     ev = [(k, tp) for k, (w, tp) in enumerate(PLACE) if w == who]
-    h_reach = 250 if who == 'y' else 150
-    return rig, home, hf, gy, ev, h_reach
+    cur = None
+    for i, (k, tp) in enumerate(ev):
+        t0 = 0.0 if i == 0 else ev[i - 1][1] + 0.18
+        if t0 <= t < tp + 0.18:
+            cur = (k, tp, t0)
+    if cur is None:
+        last = PLACE[-1][1]
+        base = chars.idle(T, facing=hf).with_(head_pitch=-0.3, arm_a=(14, 8), arm_b=(14, 8))
+        if t > last + 0.25:
+            base = chars.clap(T * 1.4, facing=hf) if who == 'm' else chars.arms_up(facing=hf).with_(head_pitch=-0.45, arm_a=(126 + 14 * math.sin(T * 6.5), 20), arm_b=(126 - 14 * math.sin(T * 6.5), 20))
+        return home, gy, base, None
+    k, tp, t0 = cur
+    slot_c = (slot_xy(k)[0], slot_xy(k)[1] - SC_C)
+    if k == 0:                   # Юсуф встаёт с жёлтым кубиком из сидячей позы и ставит основание башни
+        su = ease(pk(t, 0.0, 0.36))
+        x = lerp(AU_X, Y_HOME, ease(pk(t, 0.18, 0.5)))
+        y = lerp(SIT_Y, gy, su)
+        sit = chars.sit_cross(facing=1).with_(arm_a=(14, 28), arm_b=(14, 28), lean=1.5, head_pitch=-0.05, shoulders=0.1)
+        stand = chars.idle(T, facing=1).with_(head_pitch=0.15)
+        if 0.18 < t < 0.5:
+            base = chars.walk(chars.step_phase(x - AU_X, 85.0), facing=1).with_(head_pitch=0.15)
+        else:
+            base = chars.lerp_pose(sit, stand, su)
+        cr = ease(pk(t, 0.46, 0.62)) * (1 - ease(pk(t, tp + 0.02, tp + 0.16)))
+        base = base.with_(crouch=cr, lean=base.lean + 14 * cr, arm_b=(14, 10) if t > 0.18 else base.arm_b)
+        carry = (x + 44, y - 130)
+        tgt = mixp((AU_X + 72, SIT_Y - 120), carry, ease(pk(t, 0.0, 0.3)))
+        tgt = mixp(tgt, slot_c, ease(pk(t, 0.44, tp)))
+        if t >= tp:
+            tgt = mixp(slot_c, (x + 40, y - 80), ease(pk(t, tp + 0.02, tp + 0.18)))
+        pose = K.reach(rig, base, x, y, 1.0, tgt, T)
+        return x, y, pose, (tgt if t < tp else None)
+    xc, yc = col.rest[BUILD_PICK[k]]
+    cube_c = (xc, yc - SC_C)
+    x_start = SORRY_X if (who == 'm' and k == 1) else home
+    xp = max(home - 150, min(home + 150, xc - (52 if xc > home else -52)))
+    fp = 1 if xc > xp else -1
+    d1 = max(0.22, abs(xp - x_start) / 320.0)
+    d2, d3, d4, d5 = 0.16, 0.20, max(0.16, abs(xp - home) / 320.0), 0.20
+    tot = d1 + d2 + d3 + d4 + d5
+    sc = (tp - t0) / tot
+    b1, b2, b3, b4 = d1 * sc, (d1 + d2) * sc, (d1 + d2 + d3) * sc, (d1 + d2 + d3 + d4) * sc
+    u = t - t0
+    carry_p = lambda xx, ff: (xx + ff * 40, gy - hh)
+    if u < b1:
+        w_ = ease(u / b1)
+        x = lerp(x_start, xp, w_)
+        ff = 1 if xp > x_start else -1
+        pose = chars.walk(chars.step_phase(x - x_start, 85.0), facing=ff, speed=0.9).with_(lean=3, head_pitch=0.2)
+        return x, gy, pose, None
+    if u < b3:
+        x = xp
+        sit = ease(pk(u, b1, b1 + 0.12 * sc)) * (1 - ease(pk(u, b2, b3)))
+        base = P(facing=fp, sit=sit, lean=(10 if who == 'y' else 6) * sit, head_pitch=0.3 * sit)
+        tgt = mixp(carry_p(x, fp), cube_c, ease(pk(u, b1, b1 + 0.14 * sc))) if u < b2 else mixp(cube_c, carry_p(x, fp), ease(pk(u, b2, b3)))
+        pose = K.reach(rig, base, x, gy + 8 * sit, 1.0, tgt, T)
+        return x, gy + 8 * sit, pose, (tgt if u >= b1 + 0.14 * sc else None)
+    if u < b4:
+        wb = ease(pk(u, b3, b4))
+        x = lerp(xp, home, wb)
+        ff = 1 if home > xp else -1
+        if abs(home - xp) < 6:
+            ff = hf
+        base = chars.walk(chars.step_phase(x - xp, 85.0), facing=ff, speed=0.9).with_(head_pitch=0.0)
+        pose = K.reach(rig, base, x, gy, 1.0, carry_p(x, ff), T)
+        return x, gy, pose, carry_p(x, ff)
+    rch = ease(pk(u, b4, tp - t0))
+    need = max(0.0, (gy - slot_c[1]) - (170 if who == 'm' else 300))
+    base = P(facing=hf, bob=(min(26.0, 8 + need * 0.35) * rch), lean=5 * rch, head_pitch=-0.35 * rch)
+    tgt = mixp(carry_p(home, hf), slot_c, rch)
+    if t >= tp:
+        tgt = mixp(slot_c, (home + hf * 36, gy - 90), ease(pk(t, tp + 0.02, tp + 0.18)))
+    pose = K.reach(rig, base, home, gy, 1.0, tgt, T)
+    return home, gy, pose, (tgt if t < tp else None)
 
 
 def b_build(c):
@@ -543,162 +620,90 @@ def b_build(c):
     bg(c)
     amp = c.talk('yusuf')
     placed = {k: t - tp for k, (w, tp) in enumerate(PLACE) if t >= tp}
-    n_show = len(placed)
     col = K.collapse()
-    taken = {BUILD_PICK[k] for k in placed}
-    carrying = []                 # [(x, y, rot)] кубики в руках
+    taken = {BUILD_PICK[k] for k in placed if k in BUILD_PICK}
     figs = []
     for who in ('y', 'm'):
-        rig, home, hf, gy, ev, h_reach = person_state(who, t)
-        # окно действия для текущего слота
-        cur = None
-        for (k, tp) in ev:
-            if tp - 1.02 <= t < tp + 0.28:
-                cur = (k, tp)
-        if who == 'y' and t < PLACE[0][1] + 0.28:
-            cur = (0, PLACE[0][1])
-        x, pose, cube_xy = home, None, None
-        if cur is None:
-            nxt = [tp for (k, tp) in ev if tp - 1.02 > t]
-            pose = (chars.idle(T, facing=hf) if who == 'y' else chars.idle(T, facing=hf)).with_(head_pitch=-0.35, arm_a=(14, 8), arm_b=(14, 8))
-            if t > PLACE[-1][1] + 0.3:
-                pose = chars.clap(T * 1.5 if who == 'm' else T * 0.9, facing=hf) if who == 'm' else chars.arms_up(facing=hf).with_(head_pitch=-0.5, arm_a=(120 + 12 * math.sin(T * 6), 20), arm_b=(120 - 12 * math.sin(T * 6), 20))
-        else:
-            k, tp = cur
-            u = t - (tp - 1.0)
-            sx_, sy_ = slot_xy(k)
-            slot_c = (sx_, sy_ - 26 * K.CUBE_SC)
-            if k == 0:   # Юсуф встаёт из сидячей позы с жёлтым кубиком, идёт и ставит основание
-                su = ease(pk(t, 0.0, 0.42))
-                xw = lerp(AU_X, Y_HOME, ease(pk(t, 0.22, 0.62)))
-                x = xw
-                base = chars.lerp_pose(chars.sit_cross(facing=1).with_(arm_a=(14, 28), arm_b=(14, 28), lean=1.5, head_pitch=-0.05),
-                                       chars.idle(T, facing=1).with_(head_pitch=0.2), su)
-                if t < 0.62 and t > 0.22:
-                    base = chars.walk(chars.step_phase(xw - AU_X, 85.0), facing=1).with_(arm_b=(14, 10))
-                crouch = ease(pk(t, 0.5, 0.70)) * (1 - ease(pk(t, 0.74, 1.0)))
-                base = base.with_(crouch=crouch if t > 0.4 else 0.0, lean=base.lean + 12 * crouch)
-                carry = (x + 46, FY - 150)
-                r = ease(pk(t, 0.30, 0.72))
-                tgt = mixp((AU_X + 80, SIT_Y - 100) if t < 0.3 else carry, slot_c, r)
-                pose = K.reach(rig, base, x, gy if t > 0.4 else lerp(SIT_Y, gy, su), 1.0, tgt, T)
-                cube_xy = tgt if t < tp else None
-                pose = pose
-                x_draw_y = gy if t > 0.4 else lerp(SIT_Y, gy, su)
-            else:
-                xc, yc = col.rest[BUILD_PICK[k]]
-                yc_c = yc - 26 * K.CUBE_SC
-                sgn = 1 if xc > home else -1
-                xp = max(home - 130, min(home + 130, xc - sgn * 56))
-                if who == 'm':
-                    xp = max(home - 130, min(home + 130, xc + (56 if xc < home else -56)))
-                    sgn = -1 if xc < xp else 1
-                f_pick = 1 if xc > xp else -1
-                s1, s2, s3, s4 = 0.24, 0.50, 0.72, 0.90
-                if u < s1:
-                    w_ = ease(u / s1)
-                    x = lerp(home, xp, w_)
-                    fcur = f_pick if w_ > 0.1 else hf
-                    pose = chars.walk(chars.step_phase(x - home, 85.0), facing=fcur, speed=0.9).with_(lean=3)
-                elif u < s4 - 0.14:
-                    x = xp
-                    fcur = f_pick
-                    cr = ease(pk(u, s1, s2)) * (1 - ease(pk(u, s2 + 0.02, s3)))
-                    base = P(facing=fcur, crouch=cr, lean=(24 if who == 'y' else 14) * cr, head_pitch=0.35 * cr, sit=0.0)
-                    grab = ease(pk(u, s1 + 0.08, s2))
-                    carry = (x + fcur * 40, gy - h_reach)
-                    lift = ease(pk(u, s2, s3))
-                    tgt = mixp(mixp(carry, (xc, yc_c), 1.0 - lift) if u > s2 else (xc, yc_c), carry, 0.0) if u <= s2 else mixp((xc, yc_c), carry, lift)
-                    if u < s1 + 0.08:
-                        tgt = mixp(carry, (xc, yc_c), ease(pk(u, s1, s1 + 0.08)))
-                    pose = K.reach(rig, base, x, gy, 1.0, tgt, T)
-                    cube_xy = tgt if u >= s2 - 0.04 else None
-                else:
-                    wb = ease(pk(u, s3, s4))
-                    x = lerp(xp, home, wb)
-                    fcur = hf if pk(u, s3, s4) > 0.5 else f_pick
-                    rch = ease(pk(u, s4 - 0.14, 1.0))
-                    base = chars.walk(chars.step_phase(x - xp, 85.0), facing=fcur, speed=0.9) if wb < 1.0 and rch < 0.05 else P(facing=hf)
-                    carry = (x + hf * 40, gy - h_reach)
-                    need = max(0.0, (gy - slot_c[1]) - (180 if who == 'm' else 330))
-                    base = base.with_(bob=min(24.0, 14 + need * 0.3) * rch, lean=base.lean + 5 * rch, head_pitch=-0.3 * rch)
-                    tgt = mixp(carry, slot_c, rch)
-                    pose = K.reach(rig, base, x, gy, 1.0, tgt, T)
-                    cube_xy = tgt if t < tp else None
+        x, gy, pose, cube_c = person(who, t, T)
+        rig = YUSUF if who == 'y' else MARYAM
         if who == 'y':
             pose = pose.with_(head_tilt=pose.head_tilt + 2.5 * amp, bob=pose.bob + 1.5 * amp)
-        gg = gy
-        if who == 'y' and cur is not None and cur[0] == 0 and t < 0.4:
-            gg = lerp(SIT_Y, gy, ease(pk(t, 0.0, 0.42)))
-        figs.append((who, rig, x, gg, pose, cube_xy))
-        if cube_xy is not None:
-            h = rig.anchor('hand_a', x, gg, 1.0, pose, T)
-            carrying.append((h[0], h[1]))
-    # --- рисуем
+        figs.append((who, rig, x, gy, pose, cube_c))
+    # какой кубик несут: определяем по текущему окну (берём из кучи и скрываем кубик в куче)
+    carried = []
+    for (who, rig, x, gy, pose, cube_c) in figs:
+        if cube_c is None:
+            continue
+        ev = [(k, tp) for k, (w, tp) in enumerate(PLACE) if w == who]
+        kk = None
+        for i, (k, tp) in enumerate(ev):
+            t0 = 0.0 if i == 0 else ev[i - 1][1] + 0.18
+            if t0 <= t < tp:
+                kk = k
+        if kk is None:
+            continue
+        h = rig.anchor('hand_a', x, gy, 1.0, pose, T)
+        carried.append((kk, h[0], h[1]))
+        if kk in BUILD_PICK:
+            taken.add(BUILD_PICK[kk])
     # кот: ныряет из-за подушки на верхушку и кладёт мячик
     jk = pk(t, T_CAT_JUMP, T_CAT_LAND)
     if t < T_CAT_JUMP:
         cx, cy_, cpose = CAT_HIDE_X, CAT_Y0, chars.cat_tail_wag(T, facing=1, freq=1.6, amp=14).with_(head_turn=0.4, ears=-0.1)
     elif t < T_CAT_LAND:
         cx = lerp(CAT_HIDE_X, CAT_TOP_X, ease(jk))
-        cy_ = lerp(CAT_Y0, CT_ + 6, ease(jk)) - 120 * math.sin(math.pi * jk)
+        cy_ = lerp(CAT_Y0, CT_ + 6, ease(jk)) - 130 * math.sin(math.pi * jk)
         cpose = chars.cat_jump(jk, facing=-1 if jk > 0.35 else 1).with_(bob=0)
     else:
         cx, cy_ = CAT_TOP_X, CT_ + 6
         thr = pk(t, T_THROW - 0.5, T_THROW)
-        cpose = chars.cat_paw_reach(ease(thr) if t < T_THROW + 0.2 else 1.0 - ease(pk(t, T_THROW + 0.2, T_THROW + 0.6)), facing=-1).with_(tail_wag=14 if t > T_BALL_REST else 6, tail_freq=1.6 if t > T_BALL_REST else 0.8)
+        pv = ease(thr) if t < T_THROW + 0.2 else 1.0 - ease(pk(t, T_THROW + 0.2, T_THROW + 0.6))
+        cpose = chars.cat_paw_reach(pv, facing=-1).with_(tail_wag=14 if t > T_BALL_REST else 6, tail_freq=1.6 if t > T_BALL_REST else 0.8)
         if t > T_BALL_REST + 0.2:
             cpose = chars.cat_tail_wag(T, facing=-1, freq=2.2, amp=22).with_(ears=-0.4, head_turn=-0.4)
-    with c.world():
-        items = []
-        items.append((CAT_Y0 if t < T_CAT_LAND else 1537, lambda: draw_cat(cv, cx, cy_, cpose, T) if True else None))
-        items.append((1538 + 0.5 if t >= T_CAT_LAND else 1538, lambda: K.draw_cushion(cv)))
-        ptop = None
 
-        def draw_tower_part():
-            pop = dict(placed)
-            K.draw_tower(cv, K.N_NEW, tower_wobble(t), n_show=None if False else None or K.N_NEW, pop=pop) if False else None
-            for i in range(K.N_NEW):
-                if i not in placed:
-                    continue
-                x_, y_, r_ = K.tower_pose(i, K.N_NEW, tower_wobble(t))
-                sq = pp.damped(placed[i], 1.0, 4.2, 9.0) * 0.5
-                K.draw_cube(cv, x_, y_ + 6 * sq, r_, K.TOWER_COLS[i % len(K.TOWER_COLS)], 1 + 0.06 * sq, 1 - 0.10 * sq)
-        items.append((FY - 1, draw_tower_part))
-        items.append((1400, lambda: pile(cv, skip=taken)))
-        for (who, rig, x, gg, pose, cube_xy), (hx, hy) in zip([f for f in figs if f[5] is not None], carrying):
-            items.append((gg - 0.5, lambda hx=hx, hy=hy: K.draw_cube(cv, hx, hy + 26 * K.CUBE_SC - 6, 0, K.CUBE_DYE if False else K.TOWER_COLS[0])))
-        for (who, rig, x, gg, pose, cube_xy) in figs:
-            items.append((gg, lambda rig=rig, x=x, gg=gg, pose=pose: rig.draw(cv, x, gg, 1.0, pose, T)))
+    def draw_tower_now():
+        for i in range(K.N_NEW):
+            if i not in placed:
+                continue
+            x_, y_, r_ = K.tower_pose(i, K.N_NEW, tower_wobble(t))
+            sq = pp.damped(placed[i], 1.0, 4.2, 9.0) * 0.5
+            K.draw_cube(cv, x_, y_ + 6 * sq, r_, slot_col(i), 1 + 0.06 * sq, 1 - 0.10 * sq)
+
+    with c.world():
+        items = [(CAT_Y0 if t < T_CAT_LAND else 1537, lambda: draw_cat(cv, cx, cy_, cpose, T)),
+                 (1538, lambda: K.draw_cushion(cv)), (FY - 1, draw_tower_now), (1400, lambda: pile(cv, skip=taken))]
+        for (kk, hx, hy) in carried:
+            items.append((FY + 0.5, lambda kk=kk, hx=hx, hy=hy: K.draw_cube(cv, hx, hy + 2, 0, slot_col(kk))))
+        for (who, rig, x, gy, pose, cube_c) in figs:
+            items.append((gy, lambda rig=rig, x=x, gy=gy, pose=pose: rig.draw(cv, x, gy, 1.0, pose, T)))
         draw_sorted(items)
         # мячик: у лапы -> бросок -> отскок -> лежит на верхнем кубике
         top = K.tower_pose(K.N_NEW - 1, K.N_NEW, tower_wobble(t))
         rest_xy = (top[0], top[1] - 52 * K.CUBE_SC + 3)
         bsc = 0.8
-        if t >= T_CAT_LAND + 0.1 and t < T_THROW:
+        if T_CAT_LAND + 0.1 <= t < T_THROW:
             paw = CAT.anchor('paw', cx, cy_, 1.0, cpose, T)
             sets.draw_prop(cv, 'ball', paw[0] - 6, paw[1] + 20, 0, bsc)
         elif t >= T_THROW:
             paw = CAT.anchor('paw', CAT_TOP_X, CT_ + 6, 1.0, chars.cat_paw_reach(1.0, facing=-1), T_THROW)
             s_ = pk(t, T_THROW, T_BALL_REST - 0.2)
             bx = lerp(paw[0] - 10, rest_xy[0], ease(s_))
-            by = lerp(paw[1] + 18, rest_xy[1], s_ ** 1.0) - 4 * 120 * s_ * (1 - s_)
+            by = lerp(paw[1] + 18, rest_xy[1], s_) - 4 * 130 * s_ * (1 - s_)
             if t > T_BALL_REST - 0.2:
                 d = t - (T_BALL_REST - 0.2)
                 by = rest_xy[1] - 14 * abs(math.sin(d * 14)) * math.exp(-d * 9)
             sets.draw_prop(cv, 'ball', bx, by, 360 * s_, bsc)
             if t > T_BALL_REST + 0.1:
-                chars.icon(cv, 'sparks', rest_xy[0], rest_xy[1] - 360 * 0 - 60, T, t0=bstart(c, 'build').t0 + T_BALL_REST + 0.1, size=1.0)
+                chars.icon(cv, 'sparks', rest_xy[0], rest_xy[1] - 60, T, t0=bstart(c, 'build').t0 + T_BALL_REST + 0.1, size=1.0)
     c.front(ROOM)
 
 
 def sfx_build(b):
-    ev = []
-    for j, (w, tp) in enumerate(PLACE):
-        ev.append((tp, K.knock(40 + j), 0.8))
+    ev = [(tp, K.knock(40 + j), 0.8) for j, (w, tp) in enumerate(PLACE)]
     ev += [(T_CAT_JUMP + 0.02, 'hop', 0.6), (T_CAT_LAND, 'thump', 0.3), (T_THROW + 0.05, 'whistle_ball', 0.3),
            (T_BALL_REST - 0.2, 'ball_bounce', 0.7), (T_BALL_REST + 0.05, 'meow', 0.8), (0.2, 'rustle_cloth', 0.4)]
-    return ev + [(tt, 'step_carpet', 0.4) for tt in chars.footfalls(AU_X, Y_HOME, 0.22, 0.62, 85)]
+    return ev + [(tt, 'step_carpet', 0.4) for tt in chars.footfalls(AU_X, Y_HOME, 0.18, 0.5, 85)]
 
 
 # ------------------------------------------------------------------ сборка
