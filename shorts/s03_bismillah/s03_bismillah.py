@@ -162,11 +162,11 @@ C_FROZEN = chars.cat_paw_reach(1.0, facing=1).with_(tail_wag=1.5, ears=0.15)
 
 
 def c_straight(t):
-    return chars.cat_sit(t, facing=1, tail_wag=3, ears=-0.15, sy=1.03)
+    return chars.cat_sit(t, facing=1).with_(tail_wag=3, ears=-0.15, sy=1.03)
 
 
 def c_slouch(t):
-    return chars.cat_sit(t, facing=1, head_tilt=9, ears=0.35, tail_ang=-112, tail_wag=2)
+    return chars.cat_sit(t, facing=1).with_(head_tilt=9 + 2 * math.sin(t * 0.6), ears=0.35, tail_ang=-112, tail_wag=2)
 
 
 # ---- общая сцена: слои от дальних к ближним (Марьям за столом -> стол -> Хасан -> миска и кот -> Юсуф)
