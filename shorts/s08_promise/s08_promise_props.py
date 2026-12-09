@@ -19,7 +19,7 @@ DOOR_CX = (DOOR_X0 + DOOR_X1) / 2
 DOOR_TOP = 600
 DOOR_R = (DOOR_X1 - DOOR_X0) / 2
 DOOR_BASE = 1420          # порог / линия стены с полом
-YARD_WALL_TOP = 1290      # низкая глиняная стена за дверью (друзья прячутся за ней)
+YARD_WALL_TOP = 1320      # низкая глиняная стена за дверью (друзья прячутся за ней)
 
 
 def door_path(extra_bottom=0.0):
@@ -34,6 +34,19 @@ def door_path(extra_bottom=0.0):
 
 def _diff(a, b):
     return skia.Op(a, b, skia.PathOp.kDifference_PathOp)
+
+
+# ---------------------------------------------------------------- мяч друзей (жёлтый с голубой полосой, чтобы не путать с мячом Юсуфа)
+@sets.prop('ball_f')
+def _ball_f(arg):
+    def fn(cv):
+        pp.sheet(cv, pp.ellipse(0, -28, 28, 28, seed=90, wob=0.002), 'glow', seed=90, lift=3, line_w=2.4)
+        cv.save()
+        cv.clipPath(pp.ellipse(0, -28, 28, 28, wob=0.0), skia.ClipOp.kIntersect, True)
+        pp.part(cv, pp.rrect(-34, -37, 68, 16, 6, seed=91), 'sky2', seed=91, lift=0.8, line_w=1.6)
+        pp.part(cv, pp.rrect(-34, -17, 68, 7, 3, seed=92), 'terra', seed=92, lift=0.6, line_w=1.4)
+        cv.restore()
+    return fn, (-32, -62, 32, 4)
 
 
 # ---------------------------------------------------------------- слои двери

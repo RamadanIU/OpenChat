@@ -20,17 +20,57 @@ pp.STATE.layer_res = 1.4
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOM = sets.ROOM
+
+
+# ---- локальная правка озвучки (квоту не тратим): у реплики Юсуфа «Э-э...» TTS тянет ровную гласную ~0.9 с (звучит как гудение
+# и ловится проверкой «нет устойчивых тонов»). Вырезаем затухающий хвост этой гласной и ставим короткую паузу: слова те же.
+def _fix_y1(path):
+    import numpy as np
+    from shorts.common import tts_service as tts
+    out = os.path.join(HERE, 'out', 'tts_fix', 'y1_short_e.wav')
+    if not os.path.exists(out):
+        x = np.asarray(tts.read_wav(path), np.float32)
+        sr = tts.SR
+        a, b = int(0.78 * sr), int(1.14 * sr)
+        fo, fi = int(0.03 * sr), int(0.02 * sr)
+        p1, p2 = x[:a].copy(), x[b:].copy()
+        p1[-fo:] *= np.linspace(1, 0, fo)
+        p2[:fi] *= np.linspace(0, 1, fi)
+        y = np.concatenate([p1, np.zeros(int(0.07 * sr), np.float32), p2])
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        tts.write_wav(out, y)
+    return out
+
+
+def _install_voice_fix():
+    from shorts.common import tts_service as tts
+    if getattr(tts.say, '_s01_fixed', False):
+        return
+    orig = tts.say
+
+    def say(character, text, style_extra='', verbose=True):
+        p = orig(character, text, style_extra, verbose)
+        if character == 'yusuf' and text.startswith('Э-э...'):
+            return _fix_y1(p)
+        return p
+    say._s01_fixed = True
+    tts.say = say
+
+
+_install_voice_fix()
 P = chars.Pose
 lerp, clamp01 = pp.lerp, pp.clamp01
 
 FY = 1480                       # линия ног
-TX, TS = 560, 0.8               # столик: центр x, масштаб
+TX, TS = 510, 0.8               # столик: центр x, масштаб
 TABLE_TOP = FY - 128 * TS       # центр столешницы по y
 PLATE_X = TX - 55
-YX = 370                        # Юсуф стоит у столика (лицом вправо)
-MX = 840                        # Марьям у столика с другой стороны
-CUSH_X = 985                    # подушка на полу
-CAT_X0 = 175                    # Финик слева от Юсуфа (у его спины)
+PLATE_S = 0.95
+DATE_PLATE = (PLATE_X + 22 * PLATE_S, TABLE_TOP + 6 - 10 * PLATE_S)   # где лежит финик на тарелке
+YX = 330                        # Юсуф стоит у столика (лицом вправо)
+MX = 770                        # Марьям у столика с другой стороны
+CUSH_X = 905                    # подушка на полу
+CAT_X0 = 150                    # Финик слева от Юсуфа (у его спины)
 CUSH_SIT_Y = 1468               # линия «сиденья» на подушке
 
 # ---------------------------------------------------------------- вспомогательное
@@ -65,12 +105,15 @@ def cushion_sprite():
 
 
 def draw_cushion(cv):
-    cushion_sprite().draw(cv, CUSH_X, 1524, 0, 1, 1, shadow=1.0)
+    cushion_sprite().draw(cv, CUSH_X, 1524, 0, 0.88, 0.88, shadow=1.0)
 
 
-def draw_table(cv, dates):
+def draw_table(cv, dates, big_date=0.0):
+    """Столик с тарелкой. dates=1 -> финик (обычный), big_date>0 -> крупный финик для хука (масштаб big_date)."""
     ROOM.table(cv, TX, FY, TS)
-    sets.draw_prop(cv, 'plate:%d' % dates, PLATE_X, TABLE_TOP + 6, 0, 0.85)
+    sets.draw_prop(cv, 'plate:%d' % (dates if not big_date else 0), PLATE_X, TABLE_TOP + 6, 0, PLATE_S)
+    if big_date:
+        sets.draw_prop(cv, 'date', DATE_PLATE[0], DATE_PLATE[1], -12, big_date)
 
 
 def head_top(rig, x, y, s, pose, t):
@@ -79,15 +122,14 @@ def head_top(rig, x, y, s, pose, t):
 
 # ---------------------------------------------------------------- позы Юсуфа
 def y_hook(t):
-    """0..1.7 с: крадётся к тарелке, хватает финик, выпрямляется и прячет руки за спину (лицом вправо)."""
-    p0 = P(facing=1, crouch=0.35, lean=5, arm_a=(28, 10), arm_b=(6, 8), head_pitch=0.25, head_turn=0.3)
-    p1 = P(facing=1, crouch=0.95, lean=14, arm_a=(62, 14), arm_b=(-12, 34), head_pitch=0.4, head_turn=0.3)
-    p2 = p1.with_(item_a='date', arm_a=(70, 20))
-    p3 = p2.with_(crouch=0.7, arm_a=(48, 4), lean=8)
+    """0..1.3 с: крадётся к тарелке, хватает финик, подносит к груди и прячет руки за спину (лицом вправо)."""
+    p0 = P(facing=1, crouch=0.8, lean=14, arm_a=(48, 8), arm_b=(-12, 34), head_pitch=0.4, head_turn=0.3)
+    p1 = P(facing=1, crouch=0.9, lean=18, arm_a=(55, 0), arm_b=(-12, 34), head_pitch=0.4, head_turn=0.3)
+    p2 = p1.with_(crouch=0.92, lean=19, head_turn=0.5)                           # схватил (финик рисуем отдельно, крупно)
+    p3 = P(facing=1, crouch=0.45, lean=4, arm_a=(38, 96), arm_b=(6, 8), head_pitch=0.1, head_turn=0.6)
     p4 = P(facing=1, crouch=0.15, lean=-1, arm_a=(16, -90), arm_b=(30, 12), arm_a_z=0, arm_b_z=0, item_a='date', head_pitch=0.0, head_turn=0.5)
-    p5 = y_hidden(t, with_item=True).with_(item_a='date', item_b=None)
-    p5 = p5.with_(arm_a=(12, -105), arm_a_z=0, arm_b=(14, -108), arm_b_z=0)
-    return chars.pose_keys(t, [(0.0, p0), (0.30, p1), (0.40, p1), (0.46, p2), (0.62, p3), (0.95, p4), (1.35, p5)], ease=pp.ease_in_out)
+    p5 = P(facing=1, lean=-1.5, head_tilt=1.5, head_turn=0.45, arm_a=(12, -105), arm_a_z=0, arm_b=(14, -108), arm_b_z=0, item_a='date')
+    return chars.pose_keys(t, [(0.0, p0), (0.22, p1), (0.34, p2), (0.55, p3), (0.88, p4), (1.25, p5)], ease=pp.ease_in_out)
 
 
 def y_hidden(t, with_item=True):
@@ -106,28 +148,32 @@ def y_hop(k, held=True):
 
 
 # ---------------------------------------------------------------- БИТ 1: хук
+T_GRAB, T_HIDE = 0.34, 0.68
+
+
 def b_hook(c):
     t = c.t
     c.back(ROOM)
     with c.world():
-        has_date = t < 0.44
-        draw_table(c.cv, 1 if has_date else 0)
-        cat = chars.cat_look(0.6, t, facing=1).with_(head_pitch=-0.15)
-        chars.CAT.draw(c.cv, CAT_X0, FY + 10, 1.0, cat, t)
-        chars.YUSUF.draw(c.cv, YX, FY, 1.0, y_hook(t), t)
+        draw_table(c.cv, 0, big_date=1.45 if t < T_GRAB else 0.0)
+        chars.CAT.draw(c.cv, CAT_X0, FY + 10, 1.0, chars.cat_look(0.6, t, facing=1).with_(head_pitch=-0.15), t)
+        anc = chars.YUSUF.draw(c.cv, YX, FY, 1.0, y_hook(t), t)
+        if T_GRAB <= t < T_HIDE:                    # финик в кулаке - крупно, в кадре, пока не спрятан за спину
+            hx, hy = anc['hand_a']
+            sets.draw_prop(c.cv, 'date', hx + 6, hy - 2, -20 + 30 * pk(t, T_GRAB, T_HIDE), 1.45 - 0.2 * pk(t, T_GRAB, T_HIDE))
     c.front(ROOM)
 
 
 def cam_hook(t):
-    if t < 0.40:
-        k = pp.ease_out(t / 0.40)              # резкий наезд
-        z, cx, cy = lerp(1.30, 2.10, k), lerp(480, 505, k), lerp(1240, 1325, k)
-    elif t < 1.55:
-        k = (t - 0.40) / 1.15
-        z, cx, cy = 2.10 + 0.07 * k, 505 + 8 * k, 1325 - 6 * k
+    if t < 0.36:
+        k = pp.ease_out(t / 0.36)                   # резкий наезд
+        z, cx, cy = lerp(2.0, 2.30, k), lerp(420, 440, k), lerp(1290, 1310, k)
+    elif t < 1.05:
+        k = (t - 0.36) / 0.69
+        z, cx, cy = 2.30 + 0.08 * k, 440 + 8 * k, 1310 - 6 * k
     else:
-        k = pp.ease_in_out(clamp01((t - 1.55) / 1.9))
-        z, cx, cy = lerp(2.17, 1.0, k), lerp(513, 540, k), lerp(1319, 1075, k)
+        k = pp.ease_in_out(clamp01((t - 1.05) / 1.9))
+        z, cx, cy = lerp(2.38, 1.0, k), lerp(448, 540, k), lerp(1304, 1075, k)
     return sets.Camera(cx, cy, z, t=t)
 
 
@@ -162,7 +208,7 @@ def b_maryam_in(c):
 
 def cam_maryam_in(t):
     k = ease_io(pk(t, 0.0, 4.2))
-    return sets.Camera(lerp(560, 600, k), lerp(1085, 1100, k), lerp(1.0, 1.1, k), t=t)
+    return sets.Camera(lerp(500, 540, k), lerp(1130, 1150, k), lerp(1.2, 1.3, k), t=t)
 
 
 # ---------------------------------------------------------------- БИТ 3: «Э-э... закончились!»
@@ -179,13 +225,13 @@ def b_yusuf_sweat(c):
         draw_table(c.cv, 0)
         chars.CAT.draw(c.cv, CAT_X0 + 25, FY + 10, 1.0, cat, t)
         chars.YUSUF.draw(c.cv, YX, FY, 1.0, yp, t)
-        chars.icon(c.cv, 'sweat', hx, hy - 6, t, t0=0.25)
+        chars.icon(c.cv, 'sweat', hx, hy + 34, t, t0=0.25, size=1.5)
     c.front(ROOM)
 
 
 def cam_sweat(t):
     k = ease_io(pk(t, 0.0, 3.6))
-    return sets.Camera(lerp(300, 330, k), lerp(1190, 1180, k), lerp(1.55, 1.7, k), t=t)
+    return sets.Camera(lerp(260, 290, k), lerp(1190, 1180, k), lerp(1.5, 1.7, k), t=t)
 
 
 # ---------------------------------------------------------------- БИТ 4: кот трогает финик, Юсуф подпрыгивает
@@ -195,7 +241,7 @@ T_TOUCH, T_HOP0, T_HOP1 = 1.5, 1.72, 2.4
 def b_cat_poke(c):
     t = c.t
     # кот: обходит Юсуфа сзади (идёт «за» ним), садится у руки и тянет лапу к финику
-    walk_x0, walk_x1 = 95, 238
+    walk_x0, walk_x1 = 60, 208
     kx = pk(t, 0.05, 1.15)
     cx = lerp(walk_x0, walk_x1, ease_io(kx))
     cy = lerp(FY + 36, FY - 10, ease_io(kx))
@@ -236,8 +282,9 @@ def b_cat_poke(c):
 
 
 def cam_poke(t):
-    z = seg(t, [(0.0, 1.5), (T_TOUCH, 1.75), (T_HOP0, 1.7), (3.2, 1.6)])
-    return sets.Camera(lerp(300, 320, ease_io(pk(t, 0, 3.2))), 1220, z, t=t)
+    z = seg(t, [(0.0, 1.45), (T_TOUCH, 1.75), (T_HOP0 + 0.1, 1.95), (3.0, 1.7)])
+    shake = 5.0 * math.exp(-max(0.0, t - T_HOP0) * 6.0) if t >= T_HOP0 else 0.0
+    return sets.Camera(lerp(250, 270, ease_io(pk(t, 0, 3.0))), 1215, z, shake=shake, t=t)
 
 
 # ---------------------------------------------------------------- БИТ 5: «Ничего...» Марьям отворачивается и садится
@@ -255,7 +302,6 @@ def maryam_b5(t):
         f = chars.turn(-1, 1, k)
         return chars.idle(t, facing=f).with_(head_pitch=0.8, shoulders=0.9), MX, FY + 14
     if t < 1.95:
-        dist = (MX + 100) - MX
         k = pk(t, 1.0, 1.95)
         x = lerp(MX, CUSH_X - 10, k)
         wp = chars.walk(chars.step_phase(x - MX, 85.0), facing=1, speed=0.7).with_(bob=0, head_pitch=0.9, shoulders=0.9)
@@ -273,7 +319,7 @@ def b_maryam_leaves(c):
     c.back(ROOM, 'heavy', heavy)
     with c.world():
         draw_table(c.cv, 0)
-        chars.CAT.draw(c.cv, 250 - 30 * 0, FY - 10, 1.0, chars.cat_arch(max(0.0, 1 - t / 0.7), facing=1, t=t) if t < 0.7 else chars.cat_sit(t, facing=1).with_(ears=0.3), t)
+        chars.CAT.draw(c.cv, 215, FY - 10, 1.0, chars.cat_arch(max(0.0, 1 - t / 0.7), facing=1, t=t) if t < 0.7 else chars.cat_sit(t, facing=1).with_(ears=0.3), t)
         chars.YUSUF.draw(c.cv, YX, FY, 1.0, yp, t)
         chars.MARYAM.draw(c.cv, mx, my, 1.0, mp, t)
         if t > 1.95:
@@ -282,8 +328,8 @@ def b_maryam_leaves(c):
 
 
 def cam_leaves(t):
-    k = ease_io(pk(t, 0.0, 3.4))
-    return sets.Camera(lerp(620, 700, k), 1130, lerp(1.2, 1.18, k), t=t)
+    k = ease_io(pk(t, 0.9, 2.4))
+    return sets.Camera(lerp(520, 640, k), lerp(1210, 1150, k), lerp(1.35, 1.2, k), t=t)
 
 
 # ---------------------------------------------------------------- БИТ 6: лампочка
@@ -299,7 +345,7 @@ def b_idea(c, t=None, still=False):
     hx, hy = head_top(chars.YUSUF, YX, FY, 1.0, pose, t)
     with c.world():
         draw_table(c.cv, 0)
-        chars.CAT.draw(c.cv, 250, FY - 10, 1.0, chars.cat_sit(t, facing=1).with_(head_tilt=6 * math.sin(t * 1.1)), t)
+        chars.CAT.draw(c.cv, 215, FY - 10, 1.0, chars.cat_sit(t, facing=1).with_(head_tilt=6 * math.sin(t * 1.1)), t)
         chars.YUSUF.draw(c.cv, YX, FY, 1.0, pose, t)
         chars.MARYAM.draw(c.cv, CUSH_X, CUSH_SIT_Y, 1.0, mp, t)
         draw_cushion(c.cv)
@@ -309,7 +355,7 @@ def b_idea(c, t=None, still=False):
 
 def cam_idea(t):
     k = ease_io(pk(t, 0.0, 4.8))
-    return sets.Camera(lerp(660, 620, k), lerp(1150, 1110, k), lerp(1.2, 1.28, k), t=t)
+    return sets.Camera(lerp(640, 620, k), lerp(1170, 1120, k), lerp(1.12, 1.26, k), t=t)
 
 
 # ---------------------------------------------------------------- БИТ 7: воспоминание в круглой рамке
@@ -326,12 +372,12 @@ def _mem_ring(cv):
 def memory_inner(c, t):
     """Содержимое круга (экранные координаты): дедушка гладит Юсуфа по голове."""
     amp = c.talk('hasan')
-    cam = sets.Camera(540, 1075, 0.98, t=t)
+    cam = sets.Camera(500, 1075, 1.02, t=t)
     ROOM.draw_back(c.cv, t, cam, 'calm', 0.5)
     stroke = math.sin(t * 2 * math.pi * 0.95)
     yu = chars.idle(t, facing=-1).with_(head_pitch=0.25, head_tilt=-3 + 1.5 * stroke, arm_a=(6, 8), arm_b=(6, 8), shoulders=0.1)
-    ys, hs = 0.98, 0.84
-    yx, yy = 478, FY
+    ys, hs = 0.98, 0.86
+    yx, yy = 520, FY
     hpose = chars.Pose(facing=1, arm_a=(66 + 4 * stroke, 26 + 7 * stroke), arm_b=(14, 46), item_b='beads', lean=2.5,
                        head_tilt=2 * amp - 1, bob=2.0 * amp, head_pitch=0.1)
     # подгоняем x дедушки так, чтобы ладонь лежала на макушке Юсуфа
@@ -363,8 +409,7 @@ def b_memory(c):
     sub = Fake(c, 4.6)
     b_idea(sub, t=4.6, still=True)
     cv.drawPaint(pp.P('cream', 0.55))
-    k = pp.spring(pk(t, 0.0, 0.55) * 1.0 * 1.6, freq=1.0, zeta=0.45) if t > 0 else 0.0
-    k = clamp01(k) if k < 1 else min(k, 1.06)
+    k = min(pp.spring(t / 0.5, freq=1.0, zeta=0.62), 1.05) if t > 0 else 0.0
     close = ease_io(pk(t, c.dur - 0.4, c.dur - 0.05))
     s = max(0.001, k * (1 - 0.9 * close))
     cv.save()
@@ -404,76 +449,86 @@ class Fake:
 
 
 # ---------------------------------------------------------------- БИТ 8: делится
+S_BREAK, S_W0, S_W1, S_GIVE = 0.5, 0.65, 1.95, 2.05
+S_YX1, S_MX1 = 600, 782
+
+
 def b_share(c):
     t = c.t
     amp = c.talk('maryam')
-    # Юсуф: ломает финик (0.5), идёт к сестре, протягивает половину
-    t_break, t_walk0, t_walk1 = 0.55, 0.8, 1.7
-    yx = lerp(YX, 745, ease_io(pk(t, t_walk0, t_walk1)))
-    walking = t_walk0 <= t < t_walk1
-    if t < t_break:
-        k = ease_io(pk(t, 0.0, 0.5))
+    kw = ease_io(pk(t, S_W0, S_W1))
+    yx, yy = lerp(YX, S_YX1, kw), lerp(FY, FY + 36, kw)
+    ys = lerp(1.0, 1.03, kw)
+    if t < S_BREAK:                                  # держит финик двумя руками у груди
+        k = ease_io(pk(t, 0.0, 0.45))
         yp = P(facing=1, arm_a=(lerp(14, 30, k), lerp(12, 104, k)), arm_b=(lerp(14, 30, k), lerp(12, 104, k)), item_a='date', head_pitch=0.45, lean=2)
-    elif walking:
+    elif t < S_W0:                                   # разломил: две половинки расходятся
+        k = ease_out(pk(t, S_BREAK, S_W0))
+        yp = P(facing=1, arm_a=(lerp(30, 56, k), lerp(104, 44, k)), arm_b=(lerp(30, 50, k), lerp(104, 80, k)), item_a='date_half', item_b='date_half',
+               head_pitch=0.3, lean=2, sx=1 + 0.02 * math.sin(k * 3.14))
+    elif t < S_W1:
         wk = chars.walk(chars.step_phase(yx - YX, 85.0), facing=1, speed=0.8).with_(bob=2.0)
-        yp = wk.with_(arm_a=(70, 8), arm_b=(14, 40), item_a='date_half', item_b='date_half', lean=2, head_pitch=0.15)
+        yp = wk.with_(arm_a=(56, 8), arm_b=(14, 40), item_a='date_half', item_b='date_half', lean=3, head_pitch=0.3)
     else:
-        k = ease_io(pk(t, t_break, t_break + 0.3))
-        hold = P(facing=1, arm_a=(78, 8), arm_b=(14, 40), item_a='date_half', item_b='date_half', lean=2, head_pitch=0.15)
-        yp = hold if t >= t_walk1 else P(facing=1, arm_a=(lerp(30, 54, k), lerp(104, 40, k)), arm_b=(lerp(30, 52, k), lerp(104, 78, k)),
-                                          item_a='date_half', item_b='date_half', head_pitch=0.3, lean=2)
-        if t >= t_break and t < t_walk0:
-            yp = yp.with_(sx=1 + 0.02 * math.sin(pk(t, t_break, t_break + 0.15) * 3.14))
-    given = t >= 1.75
-    if given:
-        yp = yp.with_(item_a=None, arm_a=(52, 24))
-    # Марьям встаёт, подходит и принимает половинку, хлопает
-    stand = ease_out(pk(t, 0.85, 1.35))
+        k = ease_out(pk(t, S_W1, S_W1 + 0.25))
+        back = ease_io(pk(t, S_GIVE + 0.1, S_GIVE + 0.5))
+        yp = P(facing=1, arm_a=(lerp(50, 22, back), lerp(8, 20, back)), arm_b=(14, 40), item_a='date_half' if t < S_GIVE else None, item_b='date_half',
+               lean=lerp(4, 1, back), head_pitch=0.3, head_tilt=2 * math.sin(t * 3.0))
+    # Марьям: встаёт с подушки, подходит, принимает половинку, хлопает
     sit_pose = chars.sit_cross(facing=1).with_(head_pitch=1.0, shoulders=0.9)
-    if t < 1.35:
+    stand = ease_out(pk(t, 0.9, 1.4))
+    if t < 1.4:
         mp = chars.lerp_pose(sit_pose, chars.idle(t, facing=1).with_(head_pitch=-0.2), stand)
-        mp = mp.with_(facing=chars.turn(1, -1, pk(t, 1.1, 1.5)))
-        mx = CUSH_X - 12 * stand
-        my = lerp(CUSH_SIT_Y, FY + 14, stand)
+        mp = mp.with_(facing=chars.turn(1, -1, pk(t, 1.2, 1.6)))
+        mx, my = CUSH_X - 8 * stand, lerp(CUSH_SIT_Y, FY + 40, stand)
+    elif t < 2.0:
+        k = pk(t, 1.4, 2.0)
+        mx, my = lerp(CUSH_X - 8, S_MX1, ease_io(k)), FY + 40
+        mp = chars.walk(chars.step_phase((CUSH_X - 8) - mx, 85.0), facing=-1, speed=0.7).with_(bob=0, head_pitch=-0.15)
+    elif t < S_GIVE + 0.2:
+        mx, my = S_MX1, FY + 40
+        mp = chars.idle(t, facing=-1).with_(arm_a=(64, 14), head_pitch=-0.15, head_tilt=2)
+        if t >= S_GIVE:
+            mp = mp.with_(item_a='date_half')
     else:
-        k = pk(t, 1.35, 1.75)
-        mx = lerp(CUSH_X - 12, 845, ease_io(k))
-        my = FY + 14
-        if t < 1.75:
-            mp = chars.walk(chars.step_phase((CUSH_X - 12) - mx, 85.0), facing=-1, speed=0.7).with_(bob=0, head_pitch=-0.1)
-        elif t < 2.05:
-            mp = chars.idle(t, facing=-1).with_(arm_a=(70, 12), head_pitch=-0.1)
-        else:
-            mp = chars.clap((t - 2.05) * 1.7, facing=-1).with_(item_a='date_half', bob=1.5 + 3 * amp)
-    mp = mp.with_(facing=mp.facing)
-    warm = 0.5 * ease_io(pk(t, 0.9, 2.2))
+        mx, my = S_MX1, FY + 40
+        mp = chars.clap((t - S_GIVE - 0.2) * 1.8, facing=-1).with_(item_a='date_half', bob=1.5 + 3 * amp)
+    warm = 0.5 * ease_io(pk(t, 0.9, 2.4))
     c.back(ROOM, 'warm', warm)
-    cat_k = pk(t, 0.9, 1.6)
-    cat_x = yx - 110
+    # кот: сидит у ноги Юсуфа, бежит следом и трётся о ноги
+    kc = ease_io(pk(t, 0.85, 2.0))
+    cat_x = lerp(CAT_X0 + 90, S_YX1 - 92, kc)
+    if t < 0.85:
+        cp = chars.cat_sit(t, facing=1)
+    elif t < 2.0:
+        cp = chars.cat_walk(chars.step_phase(cat_x - (CAT_X0 + 90), 62.0), facing=1)
+    else:
+        cp = chars.cat_rub(t, facing=1)
+        cat_x += 8 * math.sin(t * 5.0)
     with c.world():
         draw_table(c.cv, 0)
-        if t < 1.35:
+        if t < 1.4:
             chars.MARYAM.draw(c.cv, mx, my, 1.0, mp, t)
             draw_cushion(c.cv)
         else:
             draw_cushion(c.cv)
             chars.MARYAM.draw(c.cv, mx, my, 1.0, mp, t)
-        chars.CAT.draw(c.cv, cat_x if t > 0.8 else yx - 110, FY + 14, 1.0, chars.cat_rub(t, facing=1) if t > 1.0 else chars.cat_sit(t, facing=1), t)
-        chars.YUSUF.draw(c.cv, yx, FY, 1.0, yp, t)
-        if t > 2.0:
+        chars.YUSUF.draw(c.cv, yx, yy, ys, yp, t)
+        chars.CAT.draw(c.cv, cat_x, FY + 46 if t >= 0.85 else FY + 10, 1.0, cp, t)
+        if t > S_GIVE + 0.3:
             mxh, myh = chars.MARYAM.anchor('head_top', mx, my, 1.0, mp, t)
-            chars.icon(c.cv, 'sparks', mxh, myh - 4, t, t0=2.1, size=1.0)
+            chars.icon(c.cv, 'sparks', mxh, myh - 4, t, t0=S_GIVE + 0.35, size=1.0)
     c.front(ROOM)
 
 
 def cam_share(t):
     k = ease_io(pk(t, 0.0, 3.9))
-    return sets.Camera(lerp(520, 700, k), 1160, lerp(1.35, 1.2, k), t=t)
+    return sets.Camera(lerp(600, 650, k), 1200, lerp(1.2, 1.27, k), t=t)
 
 
 # ---------------------------------------------------------------- сборка
 def sfx_hook(b):
-    return [(0.12, 'whoosh', 0.35), (0.44, 'rustle_paper', 0.75), (0.80, 'rustle_cloth', 0.85)]
+    return [(0.05, 'whoosh', 0.35), (T_GRAB, 'rustle_paper', 0.75), (0.74, 'rustle_cloth', 0.85)]
 
 
 def sfx_maryam_in(b):
@@ -501,13 +556,13 @@ def sfx_idea(b):
 
 
 def sfx_memory(b):
-    return [(0.1, 'pshik', 0.5), (1.5, 'rustle_cloth', 0.25), (3.2, 'rustle_cloth', 0.2), (b.dur - 0.45, 'whoosh', 0.25)]
+    return [(0.1, 'pshik', 0.5), (1.5, 'rustle_cloth', 0.25), (3.2, 'rustle_cloth', 0.2), (b.line_end[0] + 0.1, 'whoosh', 0.25)]
 
 
 def sfx_share(b):
-    ev = [(0.55, 'knock', 0.6), (0.6, 'rustle_paper', 0.5), (1.75, 'rustle_cloth', 0.4)]
-    ev += [(t, 'step_carpet', 0.5) for t in chars.footfalls(YX, 745, 0.8, 1.7, 85)]
-    ev += [(2.1, 'clap', 0.55), (2.35, 'clap', 0.55), (2.6, 'clap', 0.5), (1.5, 'purr', 0.45, dict(dur=2.2))]
+    ev = [(S_BREAK + 0.02, 'knock', 0.6), (S_BREAK + 0.08, 'rustle_paper', 0.5), (S_GIVE, 'rustle_cloth', 0.45)]
+    ev += [(t, 'step_carpet', 0.5) for t in chars.footfalls(YX, S_YX1, S_W0, S_W1, 85)]
+    ev += [(t, 'clap', 0.5) for t in (2.3, 2.55, 2.8, 3.05)] + [(2.0, 'purr', 0.45, dict(dur=1.9))]
     return ev
 
 
@@ -516,17 +571,17 @@ BEATS = [
             lines=[pl.Line('narrator', 'Последний финик... и его хочет не только Юсуф!', 'brisk, playful, intriguing, a bit faster')]),
     pl.Beat('maryam_in', b_maryam_in, window=3.0, lead=0.35, pause=0.1, cam=cam_maryam_in, trans='slide', sfx=sfx_maryam_in,
             lines=[pl.Line('maryam', 'А финики уже закончились?..', 'soft, hopeful but a little disappointed, voice trails off')]),
-    pl.Beat('sweat', b_yusuf_sweat, window=3.0, lead=0.45, pause=1.0, cam=cam_sweat, trans='cut', sfx=sfx_sweat,
+    pl.Beat('sweat', b_yusuf_sweat, window=3.0, lead=0.45, pause=0.8, cam=cam_sweat, trans='cut', sfx=sfx_sweat,
             lines=[pl.Line('yusuf', 'Э-э... закончились!', 'nervous, hesitant, quickly pretending, slightly cheeky')]),
-    pl.Beat('poke', b_cat_poke, window=3.2, lead=0.0, pause=0.0, cam=cam_poke, trans='cut', sfx=sfx_poke),
-    pl.Beat('leaves', b_maryam_leaves, window=3.2, lead=0.35, pause=1.7, cam=cam_leaves, trans='slide', sfx=sfx_leaves,
+    pl.Beat('poke', b_cat_poke, window=3.0, lead=0.0, pause=0.0, cam=cam_poke, trans='cut', sfx=sfx_poke),
+    pl.Beat('leaves', b_maryam_leaves, window=3.2, lead=0.35, pause=1.5, cam=cam_leaves, trans='slide', sfx=sfx_leaves,
             lines=[pl.Line('maryam', 'Ничего...', 'very quiet, sad, resigned, almost a whisper')]),
     pl.Beat('idea', b_idea, window=3.0, lead=0.25, pause=0.3, cam=cam_idea, trans='cut', sfx=sfx_idea,
             lines=[pl.Line('narrator', 'И тут Юсуф вспомнил, чему учил дедушка.', 'gentle, with a hint of realization, slightly slower')]),
     pl.Beat('memory', b_memory, window=3.0, lead=0.45, pause=0.35, trans='cut', sfx=sfx_memory,
             lines=[pl.Line('hasan', 'Не уверует никто из вас, пока не пожелает брату того же, что желает себе.',
                            'serious, tender and warm, slow and clear, with a small pause after the comma')]),
-    pl.Beat('share', b_share, window=3.0, lead=1.0, pause=0.9, cam=cam_share, trans='fade', trans_dur=0.4, sfx=sfx_share,
+    pl.Beat('share', b_share, window=3.0, lead=1.3, pause=0.8, cam=cam_share, trans='fade', trans_dur=0.4, sfx=sfx_share,
             lines=[pl.Line('maryam', 'Спасибо, Юсуф!', 'joyful, bright, happy')]),
 ]
 

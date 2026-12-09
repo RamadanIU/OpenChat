@@ -11,6 +11,8 @@ import math
 import os
 import sys
 
+import skia
+
 sys.path.insert(0, '/home/user/OpenChat')
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -29,13 +31,13 @@ _LJ = json.load(open(os.path.join(HERE, 'lines.json'), encoding='utf-8'))
 LN = {d['id']: pl.Line(d['char'], d['text'], d.get('style', '')) for d in _LJ}
 
 # ---- геометрия мира
-YX, YG = 770, 1480            # Юсуф в дверях
+YX, YG = 735, 1480            # Юсуф в дверях
 MX0, MG = 637, 1500           # Марьям держит его за подол
-CAT_X = 975                   # кот сидит у правого косяка
-BL_X, BL_Y = 290, 1522        # скатёрка с чайным набором
-M_SEAT, Y_SEAT, CAT_SEAT = 440, 575, 140
+CAT_X = 995                   # кот сидит у правого косяка
+BL_X, BL_Y = 310, 1522        # скатёрка с чайным набором
+M_SEAT, Y_SEAT, CAT_SEAT = 430, 600, 150
 BALL_S = 1.5
-FRIEND_X = (790, 850, 905)
+FRIEND_X = (800, 858, 912)
 
 
 # ====================================================================== общие мелочи
@@ -43,9 +45,9 @@ def keys(t, kf, ease=pp.ease_in_out):
     return pp.keys(t, kf, ease)
 
 
-def ball_at(cv, x, y, rot=0.0, s=BALL_S):
+def ball_at(cv, x, y, rot=0.0, s=BALL_S, name='ball'):
     """Мяч с центром в (x, y)."""
-    sets.draw_prop(cv, 'ball', x, y + 28 * s, rot, s)
+    sets.draw_prop(cv, name, x, y + 28 * s, rot, s)
 
 
 def steam(cv, x, y, t, t0=0.0, size=1.0):
@@ -72,12 +74,12 @@ def hold_x(ypose, mpose, t, yx=YX):
 
 
 def maryam_hold_pose(t, grip=1.0, head=0.35, tug=0.0):
-    return chars.Pose(facing=1, lean=-6 - 3 * tug, arm_a=(lerp(6, 74, grip), lerp(8, 4, grip)), arm_b=(8, 10),
+    return chars.Pose(facing=1, lean=-6 - 3 * tug, arm_a=(lerp(6, 55, grip), lerp(8, 2, grip)), arm_b=(8, 10),
                       head_pitch=head, shoulders=0.25 * grip, head_tilt=-3 + 2 * tug)
 
 
 def yusuf_door_pose(t, facing=1, tug=0.0, lean=7.0, guilt=0.0, ball=True):
-    return chars.Pose(facing=facing, lean=lean + 2.5 * tug, bob=2.0 * max(0.0, tug), arm_a=(24, 58) if ball else (6, 8), arm_b=(12, 12),
+    return chars.Pose(facing=facing, lean=lean + 2.5 * tug, bob=2.0 * max(0.0, tug), arm_a=(24, 58) if ball else (6, 8), arm_b=(4, 6),
                       head_pitch=-0.10 + 0.6 * guilt, head_tilt=-2, shoulders=0.5 * guilt,
                       leg_a=-6 * tug, leg_b=6 * tug)
 
@@ -100,6 +102,14 @@ def blanket_and_tea(cv, t, cups=True, teapot=True):
     pr.tea_set(cv, BL_X, BL_Y - 4, 1.0, cups=1, teapot=teapot)
 
 
+def blanket_front(cv):
+    """Передний край скатёрки поверх сидящих: скрывает срез подола по линии сиденья."""
+    cv.save()
+    cv.clipRect(skia.Rect(-200, BL_Y - 1.0, 1400, 2200))
+    pr.blanket(cv, BL_X, BL_Y)
+    cv.restore()
+
+
 def door_outside(c, friends=True, hop=0.0, wave=1.0, leave=0.0, ball=True, ball_t0=0.0, ball_amp=1.0):
     """Динамика двора в проёме: друзья выглядывают из-за глиняной стены, мяч подпрыгивает над стеной."""
     def fn(cv, t):
@@ -107,16 +117,16 @@ def door_outside(c, friends=True, hop=0.0, wave=1.0, leave=0.0, ball=True, ball_
             a1, a2 = c.talk('friend1'), c.talk('friend2')
             for i, rig in enumerate(chars.FRIENDS):
                 amp = a1 if i == 0 else a2
-                h = max(0.0, math.sin(t * 5.2 + i * 1.9)) * (6 + 12 * hop) + 30 * amp
+                h = max(0.0, math.sin(t * 5.2 + i * 1.9)) * (8 + 18 * hop) + 36 * amp
                 w = 1.0 if wave > 0 else 0.0
                 pose = chars.Pose(facing=-1, bob=h, arm_a=(lerp(14, 150 + 16 * math.sin(t * 7 + i), w), 20), arm_b=(lerp(14, 30, w), 20),
                                   head_tilt=3 * math.sin(t * 3 + i) - 4 * leave, breath=0)
-                rig.draw(cv, FRIEND_X[i], pr.DOOR_BASE + 150 * pp.ease_in_out(leave), 0.62 + 0.03 * i, pose, t, floor_shadow=False)
+                rig.draw(cv, FRIEND_X[i], pr.DOOR_BASE + 150 * pp.ease_in_out(leave), 0.74 + 0.03 * i, pose, t, floor_shadow=False)
         if ball:
             P_ = 0.62
             ph = ((t - ball_t0) % P_) / P_
-            y = 1372 - 330 * ball_amp * abs(math.sin(math.pi * ph))
-            ball_at(cv, 690, y, rot=(t - ball_t0) * 140, s=1.25)
+            y = 1390 - 400 * ball_amp * abs(math.sin(math.pi * ph))
+            ball_at(cv, 862, y, rot=(t - ball_t0) * 140, s=1.25, name='ball_f')
     return fn
 
 
@@ -132,20 +142,20 @@ def ball_bounce_sfx(t0, t1, gain=0.5, period=0.62, offset=0.0):
 # ====================================================================== БИТ 1: хук 0-2 с
 def b_hook(c):
     t = c.t
-    tug = math.sin(t * 8.5)
-    yp = yusuf_door_pose(t, tug=tug)
-    mp = maryam_hold_pose(t, 1.0, 0.3, tug)
+    tug = math.sin(t * 7.5)
+    yp = yusuf_door_pose(t, tug=tug, lean=11.0).with_(leg_a=-12 * max(0.0, tug), leg_b=10 * max(0.0, -tug))
+    mp = maryam_hold_pose(t, 1.0, 0.3, tug).with_(lean=-11 - 6 * tug)
     mp = mp.with_(bob=0.0)
-    c.back(DOOR, outside=door_outside(c, friends=False, ball_t0=-0.15))
+    c.back(DOOR, outside=door_outside(c, friends=False, ball=False))
     with c.world():
         blanket_and_tea(c.cv, t)
         draw_cat_door(c.cv, t, look=0.8, ears=0.0)
-        draw_yusuf(c.cv, YX + 4 * tug, YG, yp, t)
-        mx = hold_x(yp, mp, t, YX + 4 * tug)
+        draw_yusuf(c.cv, YX + 7 * tug, YG, yp, t)
+        mx = hold_x(yp, mp, t, YX + 7 * tug)
         manc = MARYAM.draw(c.cv, mx, MG, 1.0, mp.with_(bob=0), t)
         hx, hy = YUSUF.anchor('head_top', YX, YG, 1.0, yp, t)
         mhx, mhy = MARYAM.anchor('head_top', mx, MG, 1.0, mp, t)
-        chars.icon(c.cv, 'exclaim', mhx, mhy - 6, t, t0=0.12, size=0.95)
+        chars.icon(c.cv, 'exclaim', mhx + 44, mhy - 10, t, t0=0.10, size=1.3)
     c.front(DOOR)
 
 
@@ -160,7 +170,7 @@ def _memory_inner(c):
         cv.translate(540, 990)
         cv.scale(0.86, 0.86)
         cv.translate(-540, -960)
-        cam = Cam(540, 1215, 1.002 + 0.035 * clamp01(t / 4.0), t=t)
+        cam = Cam(538, 1285, 1.12 + 0.10 * clamp01(t / 4.0), t=t)
         ROOM.draw_back(cv, t, cam, 'warm', 0.45)
         cam.apply(cv, 1.0)
         yp = chars.hand_on_chest(facing=1).with_(bob=2 * amp, head_tilt=3 * amp + 2, lean=2)
@@ -178,7 +188,7 @@ def b_memory(c):
     # фон: та же дверь, чуть приглушена; Юсуф и Марьям в позе конца хука
     yp = yusuf_door_pose(t, tug=0.0)
     mp = maryam_hold_pose(t, 1.0, 0.3, 0.0)
-    c.back(DOOR, outside=door_outside(c, friends=False, ball_t0=-0.15))
+    c.back(DOOR, outside=door_outside(c, friends=False, ball=False))
     with c.world():
         blanket_and_tea(c.cv, t)
         draw_cat_door(c.cv, t, look=0.8)
@@ -245,7 +255,7 @@ def _maryam_sad(t, mx_start):
     sit = pp.ease_in_out(clamp01((t - (t1 - 0.1)) / 0.7))
     g = lerp(MG, BL_Y - 2, sit)
     if t < t0:
-        pose = chars.Pose(facing=1, lean=-6 * grip + 3 * (1 - grip), arm_a=(lerp(6, 74, grip), lerp(8, 4, grip)), arm_b=(6, 10), head_pitch=head,
+        pose = chars.Pose(facing=1, lean=-6 * grip + 3 * (1 - grip), arm_a=(lerp(6, 55, grip), lerp(8, 2, grip)), arm_b=(6, 10), head_pitch=head,
                           shoulders=lerp(0.25, 0.85, 1 - grip))
         face = 1.0
     else:
@@ -268,7 +278,7 @@ def b_sad(c):
     ypose = chars.pose_keys(t, [(0.0, yusuf_door_pose(0, facing=1, lean=7.0)),
                                 (0.5, yp0.with_(facing=-0.3)), (0.9, yp0.with_(facing=-1))], pp.ease_in_out)
     heavy = 0.58 * pp.ease_in_out(clamp01(t / 1.6))
-    cam = [(0.0, Cam(650, 1250, 1.2)), (2.0, Cam(570, 1300, 1.28)), (4.0, Cam(470, 1345, 1.38))]
+    cam = [(0.0, Cam(650, 1230, 1.25)), (2.0, Cam(570, 1260, 1.3)), (4.0, Cam(470, 1300, 1.38))]
     c.cam = sets.cam_keys(t, cam)
     c.back(DOOR, 'heavy', heavy, outside=door_outside(c, friends=True, hop=0.0, wave=0.0, ball=False))
     with c.world():
@@ -277,6 +287,7 @@ def b_sad(c):
         ball_hand = t < 99
         draw_yusuf(c.cv, YX, YG, ypose, t)
         MARYAM.draw(c.cv, mx, mg, 1.0, mp, t)
+        blanket_front(c.cv)
         hx, hy = YUSUF.anchor('head_top', YX, YG, 1.0, ypose, t)
         chars.icon(c.cv, 'sweat', hx, hy - 6, t, t0=0.9, size=0.85, side=-1)
     c.front(DOOR)
@@ -289,10 +300,10 @@ def _hasan_inner(c):
 
     def fn(cv):
         cv.save()
-        cv.translate(600, 900)
-        cv.scale(0.80, 0.80)
+        cv.translate(560, 760)
+        cv.scale(0.72, 0.72)
         cv.translate(-540, -960)
-        cam = Cam(540, 1195, 1.002 + 0.02 * clamp01(t / 5.0), t=t)
+        cam = Cam(540, 1150, 1.002 + 0.20 * pp.ease_in_out(clamp01((t - 0.6) / 4.5)), t=t)
         ROOM.draw_back(cv, t, cam, 'calm', 0.42)
         cam.apply(cv, 1.0)
         lean = 1.5 * math.sin(t * 0.5)
@@ -304,7 +315,7 @@ def _hasan_inner(c):
 
 def b_hasan(c):
     t = c.t
-    cam = [(0.0, Cam(520, 1290, 1.3)), (c.dur, Cam(500, 1330, 1.38))]
+    cam = [(0.0, Cam(520, 1100, 1.3)), (c.dur, Cam(500, 1110, 1.36))]
     c.cam = sets.cam_keys(t, cam)
     mx, mg, mp = M_SEAT, BL_Y - 2, chars.Pose(facing=-1, sit=1.0, lean=3, head_pitch=1.0, shoulders=0.8, arm_a=(14, 34), arm_b=(14, 34), breath=1.2)
     yp = yusuf_door_pose(0, facing=-1, lean=0.0, guilt=0.8)
@@ -314,11 +325,12 @@ def b_hasan(c):
         draw_cat_door(c.cv, t, look=-0.6, ears=0.9)
         draw_yusuf(c.cv, YX, YG, yp.with_(head_pitch=0.5), t)
         MARYAM.draw(c.cv, mx, mg, 1.0, mp, t)
+        blanket_front(c.cv)
     c.front(DOOR)
     close = 1.0 - pp.ease_in_out(clamp01((t - (c.dur - 0.4)) / 0.4))
     k = pp.ease_out_back(clamp01((t - 0.05) / 0.5)) * close
     c.cv.drawPaint(pp.P('#3C3552', 0.22 * clamp01(t / 0.4) * close))
-    pr.draw_round_frame(c.cv, 600, 900, 330, _hasan_inner(c), k, ring_color='olive')
+    pr.draw_round_frame(c.cv, 560, 760, 290, _hasan_inner(c), k, ring_color='olive')
 
 
 # ====================================================================== БИТ 7: Юсуф кладёт мяч и отказывает друзьям
@@ -340,7 +352,7 @@ def b_decide(c):
         yp = chars.walk(chars.step_phase(x - YX, 80.0), facing=1).with_(arm_a=(8, 10), arm_b=(8, 10), head_pitch=-0.1)
     else:
         shout = clamp01((t - ls - 0.15) / 0.3)
-        yp = chars.Pose(facing=1, lean=6 + 3 * amp, bob=3 * amp, arm_a=(lerp(8, 128, shout), lerp(10, 100, shout)), arm_b=(lerp(8, 18, shout), 14),
+        yp = chars.Pose(facing=1, lean=6 + 3 * amp, bob=3 * amp, arm_a=(lerp(8, 142 + 8 * amp, shout), lerp(10, 22 + 30 * amp * math.sin(t * 9.0), shout)), arm_b=(lerp(8, 12, shout), 12),
                         head_pitch=-0.25 * shout, head_tilt=2 + 3 * amp)
     # где у него рука с мячом
     anc0 = YUSUF.anchor('hand_a', YX, YG, 1.0, chars.crouch(1.0, facing=-1).with_(arm_a=(34, 30), arm_b=(12, 12), head_pitch=0.2), 0.5)
@@ -357,7 +369,7 @@ def b_decide(c):
     # фон: тяжесть -> покой
     heavy = 0.6 * (1 - pp.ease_in_out(clamp01(t / 1.2)))
     calm = 0.36 * pp.ease_in_out(clamp01((t - (le - 1.2)) / 1.2))
-    cam = [(0.0, Cam(560, 1300, 1.28)), (1.4, Cam(640, 1270, 1.18)), (c.dur, Cam(690, 1245, 1.18))]
+    cam = [(0.0, Cam(560, 1230, 1.3)), (1.4, Cam(640, 1215, 1.2)), (c.dur, Cam(690, 1200, 1.2))]
     c.cam = sets.cam_keys(t, cam)
     c.back(DOOR, 'heavy' if heavy > 0.01 else 'calm', heavy if heavy > 0.01 else calm,
            outside=door_outside(c, friends=True, hop=0.2, wave=1.0 if t > le - 0.3 else 0.0, leave=leave, ball=leave < 0.9, ball_t0=0.0, ball_amp=1.0 - leave))
@@ -366,22 +378,27 @@ def b_decide(c):
         # кот (за спинами)
         if cat_k < 1.0:
             cp = chars.cat_walk(chars.step_phase(CAT_X - cx, 60.0), facing=-1)
-            CAT.draw(c.cv, cx, 1462, 0.95, cp, t)
+            CAT.draw(c.cv, cx, lerp(1462, 1496, pp.ease_in_out(cat_k)), 0.95, cp, t)
         else:
-            CAT.draw(c.cv, cx, 1470, 0.95, chars.cat_sit(t, facing=1), t)
+            cf = chars.turn(-1, 1, clamp01((t - 4.8) / 0.4))
+            CAT.draw(c.cv, cx, 1496, 0.95, chars.cat_sit(t, facing=cf), t)
         MARYAM.draw(c.cv, M_SEAT, BL_Y - 2, 1.0, mp, t)
-        anc = YUSUF.draw(c.cv, x, YG, yp, t)
+        blanket_front(c.cv)
+        anc = YUSUF.draw(c.cv, x, YG, 1.0, yp, t)
         if t < drop_t:
             hx, hy = anc['hand_a']
             ball_at(c.cv, hx + 4 * yp.facing, hy + 6)
         else:
-            k = (t - drop_t) / 0.55
+            k = (t - drop_t) / 0.4
             hx0, hy0 = YUSUF.anchor('hand_a', YX, YG, 1.0, chars.crouch(1.0, facing=-1).with_(arm_a=(34, 30), arm_b=(12, 12), head_pitch=0.2), drop_t)
-            bx = hx0 - 6 + 14 * pp.ease_out(clamp01(k))
-            by_ = lerp(hy0 + 6, YG + 4, 1.0)
-            fall = clamp01(k / 0.5)
-            yy = lerp(hy0 + 6, YG - 28 * BALL_S + 28 * BALL_S, fall * fall) - 34 * abs(math.sin(math.pi * clamp01((k - 0.5) / 0.5))) * (1 - clamp01((k - 0.5) / 0.5)) * 2
-            ball_at(c.cv, bx, yy - 28 * BALL_S * 0 - 2, rot=100 * clamp01(k))
+            floor_c = YG + 10 - 28 * BALL_S
+            bx = hx0 - 4 + 22 * pp.ease_out(clamp01((t - drop_t) / 1.2))
+            if k < 1.0:
+                yy = lerp(hy0 + 6, floor_c, pp.ease_in(clamp01(k)))
+            else:
+                u = k - 1.0
+                yy = floor_c - 34 * abs(math.sin(math.pi * min(u * 1.5, 1.0))) * math.exp(-u * 2.5) if u < 0.66 else floor_c
+            ball_at(c.cv, bx, yy, rot=120 * clamp01((t - drop_t) / 1.2))
         hx, hy = YUSUF.anchor('head_top', x, YG, 1.0, yp, t)
     c.front(DOOR)
 
@@ -390,19 +407,15 @@ def b_decide(c):
 def b_tea(c):
     t = c.t
     ls = c.beat.line_t[0]
-    cam = [(0.0, Cam(380, 1340, 1.28)), (c.dur, Cam(350, 1330, 1.4))]
+    cam = [(0.0, Cam(400, 1250, 1.3)), (c.dur, Cam(360, 1245, 1.45))]
     c.cam = sets.cam_keys(t, cam)
     c.back(DOOR, 'warm', 0.32 * pp.ease_in_out(clamp01(t / 1.5)), outside=door_outside(c, friends=True, leave=1.0, ball=False), palm=True)
     with c.world():
         pr.blanket(c.cv, BL_X, BL_Y)
-        pr.tea_set(c.cv, BL_X, BL_Y - 4, 1.0, cups=0)
         # кот: сидит третьим гостем и пьёт из чашки (лапа тянется к чашке)
         sip = 0.5 + 0.5 * math.sin(max(0.0, t - 1.9) * 2.6)
         cp = chars.cat_sit(t, facing=1).with_(paw=0.55 + 0.25 * sip, head_pitch=0.15 + 0.12 * sip, tail_wag=14, tail_freq=1.3)
         canc = CAT.draw(c.cv, CAT_SEAT, 1496, 0.95, cp, t)
-        # чашки гостей: на скатёрке
-        pr.cup_at(c.cv, 372, BL_Y + 8, 1.0)
-        pr.cup_at(c.cv, 232, BL_Y + 14, 1.0)
         # Юсуф: приходит справа, садится, берёт чашку
         wk = clamp01(t / 0.9)
         yx = lerp(900, Y_SEAT, pp.ease_in_out(wk))
@@ -412,7 +425,7 @@ def b_tea(c):
             yp = chars.walk(chars.step_phase(900 - yx, 80.0), facing=-1, speed=1.1).with_(arm_a=(10, 10), arm_b=(10, 10))
         else:
             reach = pp.ease_in_out(clamp01((t - 1.45) / 0.5))
-            yp = chars.Pose(facing=-1, sit=sit, lean=2, arm_a=(lerp(14, 74, reach), lerp(34, 60, reach)), arm_b=(14, 34), head_pitch=0.15)
+            yp = chars.Pose(facing=-1, sit=sit, lean=2, arm_a=(lerp(14, 38, reach), lerp(34, 100, reach)), arm_b=(14, 34), head_pitch=0.15)
         # Марьям: поднимает голову, поворачивается к Юсуфу и хлопает
         mf = keys(t, [(0.0, -1), (0.35, -1), (0.65, 1)], pp.ease_in_out_cubic)
         clap_k = clamp01((t - ls) / 0.25)
@@ -424,10 +437,13 @@ def b_tea(c):
         mp = mp.with_(bob=mp.bob + 2 * amp)
         MARYAM.draw(c.cv, M_SEAT, BL_Y - 2, 1.0, mp, t)
         yanc = YUSUF.draw(c.cv, yx, g, 1.0, yp, t)
+        blanket_front(c.cv)
+        pr.tea_set(c.cv, BL_X, BL_Y - 4, 1.0, cups=0)
+        pr.cup_at(c.cv, 322, BL_Y + 16, 1.0)
         # чашка у Юсуфа: на скатёрке -> в руке
         grab = pp.ease_in_out(clamp01((t - 1.75) / 0.4))
         hx, hy = yanc['hand_a']
-        cx0, cy0 = 515, BL_Y + 12
+        cx0, cy0 = 540, BL_Y + 12
         if t < 1.45:
             pr.cup_at(c.cv, cx0, cy0, 1.0)
         else:
@@ -436,7 +452,7 @@ def b_tea(c):
         px, py = canc['paw']
         pr.cup_at(c.cv, px + 8, py + 16, 0.9, saucer=False)
         # пар и значки
-        steam(c.cv, 372, BL_Y - 40, t, 1.2, 1.0)
+        steam(c.cv, 322, BL_Y - 40, t, 1.2, 0.9)
         steam(c.cv, px + 10, py - 20, t, 1.6, 0.9)
         steam(c.cv, lerp(cx0, hx - 4, grab), lerp(cy0, hy + 16, grab) - 36, t, 2.0, 0.9)
         mhx, mhy = MARYAM.anchor('head_top', M_SEAT, BL_Y - 2, 1.0, mp, t)
@@ -461,6 +477,10 @@ def sfx_friends(b):
     return _ball_bounce_beat(0.0, b.dur - 0.1, 0.5)
 
 
+def sfx_dilemma(b):
+    return _ball_bounce_beat(0.0, b.dur - 0.1, 0.26)
+
+
 def sfx_decide(b):
     ev = [(0.62, 'ball_bounce', 0.4), (1.05, 'rustle_cloth', 0.3)]
     ev += [(t_, 'step_wood', 0.55) for t_ in chars.footfalls(YX, YX + 85, 1.0, 1.8, 80)]
@@ -479,15 +499,15 @@ def sfx_tea(b):
 
 BEATS = [
     pl.Beat('hook', b_hook, window=2.0, lead=0.15, pause=0.3, lines=[LN['l01_maryam_hook']],
-            cam=[(0.0, Cam(735, 1190, 1.58)), (2.0, Cam(700, 1215, 1.32))], sfx=sfx_hook),
+            cam=[(0.0, Cam(745, 1240, 1.72)), (2.0, Cam(715, 1225, 1.4))], sfx=sfx_hook),
     pl.Beat('memory', b_memory, window=4.0, lead=0.45, pause=0.35, lines=[LN['l02_yusuf_oath']],
-            cam=[(0.0, Cam(700, 1215, 1.32)), (4.0, Cam(690, 1220, 1.3))], sfx=sfx_memory),
+            cam=[(0.0, Cam(715, 1225, 1.4)), (4.0, Cam(705, 1225, 1.38))], sfx=sfx_memory),
     pl.Beat('friends', b_friends, window=4.0, lead=0.25, pause=0.5, trans='fade', trans_dur=0.4,
             lines=[LN['l03_friend1'], LN['l04_friend2']],
-            cam=[(0.0, Cam(860, 1210, 1.12)), (4.0, Cam(820, 1220, 1.3))], sfx=sfx_friends),
+            cam=[(0.0, Cam(840, 1205, 1.2)), (4.0, Cam(800, 1215, 1.4))], sfx=sfx_friends),
     pl.Beat('dilemma', b_dilemma, window=4.0, lead=0.3, pause=0.5, trans='slide', trans_dur=0.4,
             lines=[LN['l05_yusuf_hesitant']],
-            cam=[(0.0, Cam(740, 1260, 1.12)), (4.0, Cam(720, 1250, 1.2))]),
+            cam=[(0.0, Cam(760, 1215, 1.2)), (4.0, Cam(740, 1225, 1.32))], sfx=sfx_dilemma),
     pl.Beat('sad', b_sad, window=4.0, lead=0.0, pause=0.0, lines=[], trans='fade', trans_dur=0.4),
     pl.Beat('hasan', b_hasan, window=5.6, lead=0.45, pause=0.55, lines=[LN['l06_hasan']]),
     pl.Beat('decide', b_decide, window=4.0, lead=0.9, pause=0.4, lines=[LN['l07_yusuf_decide']], sfx=sfx_decide),

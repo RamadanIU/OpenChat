@@ -1,0 +1,11 @@
+Fontconfig warning: "/usr/share/fontconfig/conf.avail/05-reset-dirs-sample.conf", line 6: unknown element "reset-dirs"
+тайминг: 9 битов, итого 38.40 с (1152 кадров @30 fps)
+  hook_jar         0.00 ..   2.96  (2.96 с)  голос: 1
+  step_sad         2.96 ..   8.07  (5.11 с)  голос: 1
+  trip             8.07 ..  11.97  (3.90 с)  голос: 1
+  roll_stone      11.97 ..  15.17  (3.20 с)
+  door_bag        15.17 ..  18.86  (3.69 с)  голос: 1
+  return_sit      18.86 ..  22.59  (3.73 с)  голос: 1
+  hadith          22.59 ..  31.00  (8.41 с)  голос: 1
+  joy             31.00 ..  34.35  (3.35 с)  голос: 1
+  endcard         34.35 ..  38.40  (4.05 с)  голос: 1
