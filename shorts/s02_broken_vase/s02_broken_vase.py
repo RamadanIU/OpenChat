@@ -543,7 +543,7 @@ BEATS = [
     pl.Beat('grandpa', b_grandpa, window=3.7, lead=1.0, pause=0.3, lines=[_L['l2']], cam=[(0.0, Camera(500, 1050, 1.0)), (3.8, Camera(520, 1050, 1.06))],
             sfx=lambda b: [(t, 'step_carpet', 0.8) for t in steps_times(lambda tt: lerp(1240, HAS_X, E(ramp(tt, 0.05, 1.05))), 0.05, 1.05, 95.0)]),
     pl.Beat('blame', b_blame, window=3.0, lead=0.3, pause=0.3, lines=[_L['l3']], cam=[(0.0, Camera(560, 1050, 1.1)), (3.0, Camera(520, 1060, 1.2))],
-            sfx=lambda b: [(b.line_end[0] + 0.12, 'meow_grumpy', 0.9)]),
+            sfx=lambda b: [(b.line_end[0] + 0.12, 'meow_grumpy', 0.55)]),
     pl.Beat('leave', b_leave, window=4.4, lead=0.35, pause=0.3, lines=[_L['l4']], cam=[(0.0, Camera(430, 1060, 1.32)), (4.6, Camera(330, 1070, 1.36))], sfx=[]),
     pl.Beat('confess', b_confess, window=5.2, lead=0.9, pause=0.35, lines=[_L['l5']], cam=[(0.0, Camera(600, 1070, 1.2)), (5.4, Camera(680, 1075, 1.26))],
             sfx=lambda b: [(t, 'step_carpet', 0.55) for t in steps_times(lambda tt: lerp(YX4, YX7, E(ramp(tt, 0.0, 1.35))), 0.0, 1.35, 70.0)]),

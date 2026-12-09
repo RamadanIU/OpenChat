@@ -92,6 +92,21 @@ def _wash_floor(cv):
         pp.ink(cv, [(-140, yy), (W + 140, yy)], w=2.0, color=shade('#E2C896', 0.28), a=0.26)
     for i, (xx, yy) in enumerate(((120, 1500), (420, 1690), (800, 1560), (960, 1800))):
         pp.part(cv, pp.ngon(xx, yy, 26, 4, 0, r=2, wob=0.0), mix('sand2', 'olive', 0.18), seed=700 + i, lift=0.6, line_w=1.2, rim=False)
+    # плетёный коврик у входа (заполняет пол внизу кадра)
+    def mt(u, v):
+        w = lerp(540, 800, v)
+        return (560 + u * w / 2, lerp(1625, 1910, v))
+
+    def mq(u0, u1, v0, v1):
+        return pp.poly((mt(u0, v0), mt(u1, v0), mt(u1, v1), mt(u0, v1)), r=3, wob=0.0, seed=731)
+    pp.sheet(cv, mq(-1, 1, 0, 1), mix('olive', 'sand', 0.25), seed=730, lift=4, line_w=2.8)
+    pp.part(cv, mq(-0.9, 0.9, 0.07, 0.93), mix('cream', 'sand', 0.35), seed=732, lift=1.2, line_w=1.8)
+    for i, v in enumerate((0.2, 0.38, 0.56, 0.74)):
+        pp.part(cv, mq(-0.86, 0.86, v - 0.045, v + 0.045), 'terra' if i % 2 == 0 else 'olive2', seed=733 + i, lift=0.6, line_w=1.4, rim=False)
+    for i in range(18):
+        u = -0.95 + i * 0.1117
+        x0, y0 = mt(u, 0.0)
+        pp.ink(cv, [(x0, y0), (x0 + u * 3, y0 - 14)], w=2.4, color=mix('olive', 'sand', 0.5), a=0.9)
     # плинтус
     pp.sheet(cv, skia.Path.Rect(skia.Rect(-140, y0 - 16, W + 140, y0 + 2)), 'sand2', seed=660, lift=3, line_w=2.0)
     cv.save()
@@ -238,7 +253,7 @@ def _drop_sprite():
     return pp.bake(('S07', 'drop'), fn, (-14, -16, 14, 16), shadow=False)
 
 
-def _ribbon_pts(x, y0, y1, t, amp, f1, k1, ph, n=14, w=40, wvar=0.18, taper=0.14):
+def _ribbon_pts(x, y0, y1, t, amp, f1, k1, ph, n=16, w=40, wvar=0.24, taper=0.14):
     pts, ws = [], []
     for i in range(n):
         u = i / (n - 1)
@@ -254,7 +269,7 @@ def jet(cv, t, w=44.0, alpha=1.0, cut=0.0, y1=None):
     if y1 - y0 < 6 or w < 4:
         return
     ww = w * (1 - 0.35 * clamp01(cut))
-    for (col, k, ph, f1, amp, sd) in (('sky2', 1.16, 0.0, 1.7, 7.0, 11), ('sky', 1.0, 2.1, 2.1, 5.0, 12), (mix('sky', 'cream', 0.55), 0.42, 4.0, 2.6, 3.5, 13)):
+    for (col, k, ph, f1, amp, sd) in (('sky2', 1.18, 0.0, 1.7, 3.2, 11), ('sky', 1.0, 2.1, 2.1, 2.4, 12), (mix('sky', 'cream', 0.55), 0.40, 4.0, 2.6, 1.5, 13)):
         pts, ws = _ribbon_pts(NOZZLE_X, y0, y1, t, amp, f1, 1.25, ph, w=ww * k)
         pp.sheet(cv, pp.ribbon(pts, ws, wob=0.0, seed=0), col, seed=sd, lift=0, shadow=False, line_w=2.2, alpha=alpha, line_a=0.8 * alpha)
     for j in range(4):

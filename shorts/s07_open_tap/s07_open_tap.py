@@ -284,16 +284,16 @@ def b_room(c):
             cx = lerp(-230.0, cx_t, 1 - (1 - k) ** 2)
             cy = cy_t
             facing = 1.0
-            mouth = None
+            grip = None
         else:
             facing = chars.turn(1, -1, clamp01((t - 0.95) / 0.3))
             ph = chars.step_phase(d, 70.0) if t > DRAG_T0 else 0.0
             cpose = chars.cat_walk(ph, facing=facing).with_(head_pitch=0.45, ears=0.5)
-            cx, cy, mouth = cat_to_hem(hem, facing, cpose)
+            cx, cy, grip = cat_to_hem(hem, facing, cpose)
         CAT.draw(c.cv, cx, cy, 1.0, cpose, t)
         YUS.draw(c.cv, xY, YR, 1.0, pose, t)
-        if mouth is not None:
-            P.cloth_flap(c.cv, hem, mouth, t)
+        if grip is not None:
+            P.cloth_flap(c.cv, hem, grip, t)
         if t > Y_BITE_T:
             hx, hy = YUS.anchor('head_top', xY, YR, 1.0, pose, t)
             chars.icon(c.cv, 'exclaim', hx, hy - 6, t, t0=0.95, t1=1.9)
@@ -329,10 +329,10 @@ def b_enter(c):
         # кот: держит подол, потом отпускает и убегает вправо, садится и оглядывается
         if t < ENTER_END:
             cpose = chars.cat_walk(chars.step_phase(d, 70.0), facing=-1).with_(head_pitch=0.45, ears=0.5)
-            cx, cy, mouth = cat_to_hem(hem, -1.0, cpose)
+            cx, cy, grip = cat_to_hem(hem, -1.0, cpose)
             CAT.draw(c.cv, cx, cy, 1.0, cpose, t)
             YUS.draw(c.cv, xY, YG, 1.0, pose, t)
-            P.cloth_flap(c.cv, hem, mouth, t)
+            P.cloth_flap(c.cv, hem, grip, t)
         else:
             s = t - ENTER_END
             cpose0 = chars.cat_walk(chars.step_phase(1260.0 - YX_CLOSE, 70.0), facing=-1).with_(head_pitch=0.45, ears=0.5)
@@ -412,7 +412,7 @@ def b_grandpa(c):
         if t < 1.0:
             hpose = chars.walk(chars.step_phase(1360.0 - hx, 120.0), facing=-1, speed=0.75).with_(item_a='rag', arm_a=(18, 48))
         else:
-            hpose = chars.idle(t, facing=-1).with_(item_a=has_item, arm_a=(lerp(18, 38, give), lerp(48, 14, give)), arm_b=(6, 8),
+            hpose = chars.idle(t, facing=-1).with_(item_a=has_item, arm_a=(lerp(18, 26, give), lerp(48, 8, give)), arm_b=(6, 8),
                                                   bob=1.6 * amp, head_tilt=2 * amp)
         # Юсуф: оборачивается к дедушке, берёт тряпку
         f = chars.turn(-1, 1, clamp01((t - 0.9) / 0.4))
@@ -465,17 +465,17 @@ L_Y3 = pl.Line('yusuf', 'Спасибо, Финик!', 'warm, grateful and cheer
 C = sets.Camera
 BEATS = [
     pl.Beat('hook', b_hook, window=2.0, lead=0.1, pause=0.0,
-            cam=[(0.0, C(P.CX - 20, 1215, 1.6)), (1.0, C(P.CX + 30, 1270, 1.34)), (2.0, C(P.CX + 130, 1330, 1.12))],
+            cam=[(0.0, C(P.CX - 20, 1190, 1.6)), (1.0, C(P.CX + 30, 1160, 1.34)), (2.0, C(P.CX + 130, 1115, 1.12))],
             sfx=lambda b: [(0.0, 'water_stream', 1.0, {'dur': 2.4}), (0.04, 'splash', 0.8), (0.34, 'splash', 0.55), (0.56, 'rustle_cloth', 0.6)]
             + [(t, 'step_stone', 0.9) for t in HOOK_STEPS]),
     pl.Beat('cat', b_cat, window=3.6, lead=0.25, pause=0.5, trans='cut', lines=[L_NARR],
-            cam=[(0.0, C(P.CX + 40, 1300, 1.12)), (4.2, C(P.CX - 30, 1270, 1.36))],
+            cam=[(0.0, C(P.CX + 40, 1110, 1.12)), (4.2, C(P.CX - 30, 1175, 1.36))],
             sfx=lambda b: [(0.0, 'water_stream', 0.8, {'dur': b.dur + 0.3}), (0.4, 'meow_short', 0.45), (b.line_end[0] + 0.05, 'meow_scared', 0.9)]),
     pl.Beat('plug', b_plug, window=2.4, lead=0.0, pause=0.0, trans='cut',
-            cam=[(0.0, C(P.CX - 20, 1270, 1.4)), (1.2, C(P.CX - 10, 1250, 1.5)), (2.4, C(P.CX, 1290, 1.3))],
+            cam=[(0.0, C(P.CX - 20, 1170, 1.4)), (1.2, C(P.CX - 10, 1150, 1.5)), (2.4, C(P.CX, 1130, 1.3))],
             sfx=lambda b: [(0.0, 'water_stream', 0.8, {'dur': 2.7}), (1.15, 'slap', 0.5), (1.2, 'splash', 0.95), (1.55, 'meow_grumpy', 0.9), (1.9, 'splash', 0.7), (2.15, 'splash', 0.6)]),
     pl.Beat('hop', b_hop, window=2.0, lead=0.0, pause=0.0, trans='cut',
-            cam=[(0.0, C(430, 1340, 1.0)), (2.0, C(500, 1340, 1.05))],
+            cam=[(0.0, C(430, 1100, 1.0)), (2.0, C(500, 1100, 1.05))],
             sfx=lambda b: [(0.0, 'water_stream', 0.8, {'dur': 2.3}), (0.1, 'splash', 0.5), (0.52, 'thump', 0.7), (0.75, 'meow_grumpy', 0.8), (0.7, 'rustle_cloth', 0.5)]
             + [(t, 'step_stone', 0.35) for t in CAT_RUN_STEPS()]),
     pl.Beat('room', b_room, window=3.8, lead=1.1, pause=0.3, trans='slide', lines=[L_Y1],
@@ -484,15 +484,15 @@ BEATS = [
             + [(t, 'step_carpet', 0.3) for t in footfall_times(lambda t: 1100.0 * clamp01(t / 0.85), 1100.0, 60.0, 0.0, 0.85)]
             + [(t, 'step_carpet', 0.9) for t in footfall_times(lambda t: 640.0 - room_yx(t), 500.0, 70.0, DRAG_T0, 4.0)]),
     pl.Beat('enter', b_enter, window=3.6, lead=1.0, pause=0.5, trans='cut', lines=[L_Y2],
-            cam=[(0.0, C(900, 1330, 1.0)), (1.2, C(700, 1310, 1.1)), (4.0, C(560, 1290, 1.3))],
+            cam=[(0.0, C(900, 1090, 1.0)), (1.2, C(700, 1110, 1.1)), (4.0, C(560, 1150, 1.3))],
             sfx=lambda b: [(0.0, 'water_stream', 0.8, {'dur': b.dur + 0.3}), (ENTER_END, 'splash', 0.5)]
             + [(t, 'step_stone', 0.9) for t in footfall_times(lambda t: 1260.0 - enter_x(t), 575.0, 70.0, 0.0, ENTER_END)]),
     pl.Beat('close', b_close, window=2.8, lead=0.0, pause=0.0, trans='cut',
-            cam=[(0.0, C(620, 1270, 1.25)), (1.0, C(560, 1250, 1.4)), (1.6, C(460, 1215, 1.45)), (2.8, C(450, 1215, 1.55))],
+            cam=[(0.0, C(620, 1185, 1.25)), (1.0, C(560, 1175, 1.4)), (1.6, C(460, 1160, 1.45)), (2.8, C(450, 1160, 1.55))],
             sfx=lambda b: [(0.0, 'water_stream', 0.8, {'dur': CLOSE_AT + 0.3}), (0.5, 'squeak', 0.9), (0.82, 'squeak', 0.8), (1.02, 'splash', 0.35),
                            (1.4, 'drop', 0.35), (2.2, 'drop', 0.9)]),
     pl.Beat('grandpa', b_grandpa, window=8.0, lead=0.9, pause=0.3, trans='fade', trans_dur=0.5, lines=[L_HAS],
-            cam=[(0.0, C(720, 1300, 1.0)), (3.5, C(770, 1290, 1.22)), (6.0, C(740, 1300, 1.32)), (8.6, C(700, 1320, 1.25))],
+            cam=[(0.0, C(720, 1100, 1.0)), (3.5, C(760, 1115, 1.14)), (6.0, C(735, 1125, 1.2)), (8.6, C(700, 1135, 1.17))],
             sfx=lambda b: [(0.2, 'rustle_cloth', 0.5), (6.0, 'rustle_cloth', 0.5)]
             + [(t, 'step_stone', 0.7) for t in footfall_times(lambda t: 1360.0 - has_walk_x(t), 480.0, 120.0, 0.0, 1.0)]),
     pl.Beat('wipe', b_wipe, window=2.6, lead=0.35, pause=0.8, trans='slide', lines=[L_Y3],
