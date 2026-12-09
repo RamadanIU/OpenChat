@@ -4,3 +4,11 @@ __pycache__/
 .cache/
 **/build/
 **/frames/
+*/out/work/
+*/out/*.mp4
+*/out/tts*/
+*/out/frames/
+*/out/voice/
+*/work/
+*/out/*.wav
+*/out/*.log
