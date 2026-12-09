@@ -38,7 +38,7 @@ ST_PIZZA = 'pouting and demanding, whiny and stubborn, sulky'
 ST_MOM = 'quietly hurt and a little sad, tired, soft, trailing off, not angry, from another room'
 ST_Q = 'gentle and curious, asking a thoughtful question, calm'
 ST_LIST = 'calm and thoughtful, naming one thing after another with small pauses, warm, a little faster'
-ST_HADITH = 'serious, respectful and warm, slow, with gravity, no joking'
+ST_HADITH = 'serious, respectful and warm, measured natural speaking pace with ordinary expressive speech intonation, not monotone, not drawn out, no chanting, no humming'
 ST_BISM = 'quiet, serious and reverent, calm and mature, soft, no childish playfulness'
 ST_THX = 'sincere and warm, heartfelt, a little softer than usual, a bit shy'
 ST_HAMD = 'quiet, serious and reverent, calm and grateful, soft, no excitement'
@@ -303,7 +303,7 @@ def b_realize(c):
     t = c.t
     lt, le = c.beat.line_t[0], c.beat.line_end[0]
     amp = c.talk('hasan')
-    t_bulb = lt + 3.05
+    t_bulb = lt + 2.6
     if t < t_bulb:
         mood, am = 'heavy', 0.3 * (1 - eio(clamp01(t / (t_bulb + 0.01))))
     else:
@@ -431,7 +431,7 @@ BEATS = [
     pl.Beat('realize', b_realize, window=4.0, lead=0.55, pause=0.3, trans='slide', trans_dur=0.5,
             lines=[pl.Line('hasan', 'Кто не благодарит людей, тот не благодарит Аллаха.', ST_HADITH)],
             cam=[(0.0, sets.Camera(580, 1330, 1.1)), (7.0, sets.Camera(610, 1335, 1.22))],
-            sfx=lambda b: [(b.line_t[0] + 3.05, 'shimmer', 0.8)]),
+            sfx=lambda b: [(b.line_t[0] + 2.6, 'shimmer', 0.8)]),
     pl.Beat('thanks', b_thanks, window=4.5, lead=1.0, pause=0.6, trans='cut',
             lines=[pl.Line('yusuf', 'Бисмиллях.', ST_BISM), pl.Line('yusuf', 'Спасибо, мама!', ST_THX), pl.Line('yusuf', 'Альхамдулиллях.', ST_HAMD)],
             cam=[(0.0, sets.Camera(585, 1335, 1.18)), (6.0, sets.Camera(590, 1340, 1.1))], sfx=sfx_thanks),

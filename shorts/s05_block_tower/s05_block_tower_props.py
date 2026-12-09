@@ -22,7 +22,7 @@ STEP = 52.0              # шаг по высоте в башне
 N_OLD = 6                # старая башня (~312 px)
 N_NEW = 7                # новая башня (выше) + мячик сверху
 TOWER_COLS = ('terra', 'sky', 'olive', 'sand2', 'pink', 'terra')
-CUSHION_X, CUSHION_Y, CUSHION_W, CUSHION_H = 800, 1538, 260, 320
+CUSHION_X, CUSHION_Y, CUSHION_W, CUSHION_H = 800, 1538, 260, 340
 CUBE_DYE = 'glow'        # жёлтый кубик Марьям (тот, что она потом протягивает Юсуфу)
 
 
@@ -88,7 +88,7 @@ class Collapse:
         t = self.rel[i]
         x, y, a = tower_pose(i, n, self.lean(t), self.bx, self.by, self.step)
         sign = 1.0 if rng.random() < 0.55 else -1.0
-        vx = sign * (80 + 300 * u ** 0.8 * rng.uniform(0.55, 1.15)) + rng.normal(0, 40)
+        vx = sign * (190 + 260 * u ** 0.8 * rng.uniform(0.55, 1.15)) + rng.normal(0, 40)
         vy = -rng.uniform(120, 480) * (0.35 + 0.65 * u)
         w = rng.uniform(-1, 1) * 620.0
         y_land = max(y + 3, self.by + rng.uniform(-14, 66))
@@ -160,6 +160,8 @@ def _score_seed(seed, n):
     for x, yl in c.rest:
         if not 240 <= x <= 960:
             bad += 6
+        if abs(x - TOWER_X) < 62:
+            bad += 4          # место новой башни свободно
         if CUSHION_X - CUSHION_W / 2 - 20 <= x <= CUSHION_X + CUSHION_W / 2 + 20 and yl < CUSHION_Y + 12:
             bad += 5          # не прячем кубик за подушкой
     gaps = np.diff(xs)
@@ -178,7 +180,7 @@ def pick_seed(n=N_OLD, lo=1, hi=500):
     return best
 
 
-SEED = 59
+SEED = 154
 COLLAPSE = None
 
 

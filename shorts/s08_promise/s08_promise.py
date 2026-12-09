@@ -177,8 +177,8 @@ def _memory_inner(c):
         yanc = YUSUF.draw(cv, 385, 1480, 1.0, yp, t)
         mp = chars.idle(t, facing=-1).with_(head_pitch=-0.08, head_tilt=3, arm_a=(10, 20), arm_b=(6, 10))
         MARYAM.draw(cv, 690, 1500, 1.0, mp, t)
-        hx, hy = YUSUF.anchor('head_top', 385, 1480, 1.0, yp, t)
-        chars.icon(cv, 'sparks', hx, hy - 10, t, t0=end - 0.45, size=1.0)
+        hx, hy = YUSUF.anchor('chest', 385, 1480, 1.0, yp, t)
+        chars.icon(cv, 'sparks', hx, hy + 20, t, t0=end - 0.45, size=1.0)
         cv.restore()
     return fn
 
@@ -482,9 +482,9 @@ def sfx_dilemma(b):
 
 
 def sfx_decide(b):
-    ev = [(0.62, 'ball_bounce', 0.4), (1.05, 'rustle_cloth', 0.3)]
+    ev = [(0.95, 'ball_bounce', 0.4), (1.27, 'ball_bounce', 0.2), (1.05, 'rustle_cloth', 0.3)]
     ev += [(t_, 'step_wood', 0.55) for t_ in chars.footfalls(YX, YX + 85, 1.0, 1.8, 80)]
-    ev += _ball_bounce_beat(0.0, b.line_end[0] + 0.2, 0.42, 0.28)
+    ev += _ball_bounce_beat(0.0, b.line_end[0] + 0.2, 0.42, 0.0)
     return ev
 
 
