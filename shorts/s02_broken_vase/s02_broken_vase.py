@@ -282,7 +282,7 @@ def b_oops(c):
         shards_scatter(c, t)
         chars.YUSUF.draw(c.cv, YX2, FLOOR, 1.0, pose, t)
         hx, hy = chars.YUSUF.anchor('head_top', YX2, FLOOR, 1.0, pose, t)
-        chars.icon(c.cv, 'exclaim', hx, hy - 85, t, t0=0.25, size=1.5)
+        chars.icon(c.cv, 'exclaim', hx, hy - 52, t, t0=0.25, size=1.8)
     c.front(ROOM)
 
 
@@ -465,7 +465,6 @@ def b_confess(c):
     yp = chars.lerp_pose(wp.with_(shoulders=0.9, head_pitch=0.9), sp, stop)
     mood_back(c, HEAVY)
     with c.world():
-        draw_ball(c, *_ball_after(5.0)[:2], 0)
         flap_back(c, 10)
         shards_static(c, HIDDEN)
         flap_front(c, 10)
@@ -497,7 +496,6 @@ def b_forgive(c):
     cpose = chars.lerp_cat(cwalk, csit, sit_k) if t >= ct0 else None
     mood_back(c, heavy, warm)
     with c.world():
-        draw_ball(c, *_ball_after(5.0)[:2], 0)
         flap_back(c, 10)
         shards_static(c, HIDDEN)
         flap_front(c, 10)
@@ -523,7 +521,6 @@ def b_cat_bowl(c):
     cpose = chars.lerp_cat(chars.cat_sit(t, facing=1), chars.cat_eat(t, facing=1, speed=2.4), eat)
     mood_back(c, 0.0, 0.3)
     with c.world():
-        draw_ball(c, *_ball_after(5.0)[:2], 0)
         flap_back(c, 10)
         shards_static(c, HIDDEN)
         flap_front(c, 10)
@@ -551,7 +548,7 @@ BEATS = [
     pl.Beat('confess', b_confess, window=5.2, lead=0.9, pause=0.35, lines=[_L['l5']], cam=[(0.0, Camera(600, 1070, 1.2)), (5.4, Camera(680, 1075, 1.26))],
             sfx=lambda b: [(t, 'step_carpet', 0.55) for t in steps_times(lambda tt: lerp(YX4, YX7, E(ramp(tt, 0.0, 1.35))), 0.0, 1.35, 70.0)]),
     pl.Beat('forgive', b_forgive, window=8.0, lead=0.45, pause=0.3, lines=[_L['l6']], cam=[(0.0, Camera(680, 1075, 1.2)), (3.0, Camera(670, 1060, 1.3)), (6.0, Camera(640, 1090, 1.22)), (8.3, Camera(650, 1090, 1.25))],
-            sfx=lambda b: [(0.25, 'rustle_cloth', 0.4), (1.5, 'exhale', 0.45)]),
+            sfx=lambda b: [(0.2, 'rustle_cloth', 0.4), (0.08, 'exhale', 0.45)]),
     pl.Beat('catbowl', b_cat_bowl, window=2.7, lead=0.35, pause=0.4, lines=[_L['l7']], cam=[(0.0, Camera(630, 1130, 1.3)), (2.9, Camera(640, 1190, 1.45))],
             sfx=lambda b: [(0.4, 'cups', 0.5), (0.9, 'purr', 0.45, {'dur': 2.0})]),
 ]

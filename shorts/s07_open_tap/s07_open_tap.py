@@ -412,7 +412,7 @@ def b_grandpa(c):
         if t < 1.0:
             hpose = chars.walk(chars.step_phase(1360.0 - hx, 120.0), facing=-1, speed=0.75).with_(item_a='rag', arm_a=(18, 48))
         else:
-            hpose = chars.idle(t, facing=-1).with_(item_a=has_item, arm_a=(lerp(18, 58, give), lerp(48, 18, give)), arm_b=(6, 8),
+            hpose = chars.idle(t, facing=-1).with_(item_a=has_item, arm_a=(lerp(18, 38, give), lerp(48, 14, give)), arm_b=(6, 8),
                                                   bob=1.6 * amp, head_tilt=2 * amp)
         # Юсуф: оборачивается к дедушке, берёт тряпку
         f = chars.turn(-1, 1, clamp01((t - 0.9) / 0.4))

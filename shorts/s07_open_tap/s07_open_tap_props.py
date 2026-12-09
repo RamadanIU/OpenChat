@@ -110,8 +110,8 @@ class Washroom:
     FLOOR_Y = 1450
 
     def __init__(self):
-        self.l_wall = sets.Layer(('s07', 'wall'), _wash_wall, 0.55, bbox=(-420, -160, W + 560, H + 160), opaque=True)
-        self.l_floor = sets.Layer(('s07', 'floor'), _wash_floor, 1.0, bbox=(-700, WALL_BASE - 40, W + 800, H + 200))
+        self.l_wall = sets.Layer(('s07', 'wall'), _wash_wall, 0.55, bbox=(-420, -160, W + 560, H + 700), opaque=True)
+        self.l_floor = sets.Layer(('s07', 'floor'), _wash_floor, 1.0, bbox=(-700, WALL_BASE - 40, W + 800, H + 800))
         self._fgb = None
 
     def draw_back(self, canvas, t, cam, mood=None, amount=0.0):
