@@ -1,0 +1,6 @@
+.cache/
+__pycache__/
+demo/work/
+demo/work_heavy/
+demo/still.png
+demo/demo_preview*
