@@ -515,13 +515,6 @@ BEATS = [
 ]
 
 
-def _plaque_two_lines(text):
-    # библиотечный plaque_lines режет длинный текст (теряет «эту историю»): ставим две строки вручную, 50 px
-    return 50, ['Ваш ребёнок держит обещания?', 'Покажите ему эту историю']
-
-
-pl.plaque_lines = _plaque_two_lines
-
 SHORT = pl.Short('s08_promise', PLAQUE, BEATS, out_dir=os.path.join(HERE, 'out'))
 
 if __name__ == '__main__':

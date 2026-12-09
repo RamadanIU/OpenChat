@@ -120,8 +120,8 @@ def b_hook(c):
     k = clamp01(t / land_t)
     sc_h = 1.25
     wd = 60 * sc_h * BOWL_S / 1.0 * 0.0 + 75.0                    # смещение запястья от центра миски (рука справа, перевёрнута)
-    hx = BOWL_LAND + wd + 150 * (1 - pp.ease_out(k)) + 640 * pp.ease_in(clamp01((t - 0.62) / 0.45))
-    hy = TOP_Y - 22 - (1 - pp.ease_out(k)) * 95
+    hx = BOWL_LAND + wd + 60 * (1 - pp.ease_out(k)) + 640 * pp.ease_in(clamp01((t - 0.62) / 0.45))
+    hy = TOP_Y - 22 - (1 - pp.ease_out(k)) * 80
     rfn = lambda s: pp.keys(s, [(0.0, 0.0), (0.5, 0.0), (0.85, 1.0), (1.14, 1.4), (1.55, 1.0), (2.0, 0.15)])
     r = rfn(t)
     edge = BOWL_LAND - BOWL_HW + 6
@@ -190,7 +190,7 @@ def b_bread(c):
     kout = eio(clamp01((t - (le + 0.05)) / 1.2))
     wx = BREAD_X + 75 + 560 * (1 - pp.ease_out(kin)) + 130 * kdr + 650 * kout
     wy = TOP_Y - 26 - (1 - pp.ease_out(kin)) * 120 + 10 * kdr + 30 * kout
-    rot = -2 - 16 * eio(clamp01((t - lt) / 1.0)) + 6 * kout
+    rot = -2 - 7 * eio(clamp01((t - lt) / 1.0)) + 7 * kout
     # Юсуф: руки скрещены, отвернулся; после маминых слов плечи опускаются
     sl = eio(clamp01((t - le + 0.3) / 0.8))
     yp = chars.cross_arms().with_(sit=1.0, lean=-10 + 5 * sl, head_tilt=-7 + 10 * sl, head_turn=-0.9 + 0.5 * sl, head_pitch=-0.25 + 0.75 * sl,
@@ -294,8 +294,9 @@ def _dash(k):
 
 
 def cam_chain(t):
-    k = eio(clamp01(t / 8.0))
-    return sets.Camera(540, lerp(960, 972, k), lerp(1.0, 1.04, k))
+    # сначала камера крупно на первой рамке (дождь), затем отъезжает, пока появляются остальные кадры цепочки
+    k = eio(clamp01((t - 1.75) / 1.25))
+    return sets.Camera(lerp(310, 540, k), lerp(675, 972, k), lerp(1.5, 1.03, k))
 
 
 # ================================================================= БИТ 6: «Кто не благодарит людей...» - лампочка

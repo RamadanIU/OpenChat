@@ -71,7 +71,8 @@ def moods(c):
 def bg(c):
     red, blue = moods(c)
     if red > 0.01:
-        c.back(ROOM, 'anger', red)
+        c.back(ROOM, 'anger', min(1.0, red * 1.3))
+        sets._moodwash(c.cv, 'anger', 0.55 * red)
     else:
         c.back(ROOM)
     if blue > 0.01:
@@ -87,9 +88,11 @@ def draw_sorted(items):
 # ------------------------------------------------------------------ персонажи (позы)
 MARYAM, YUSUF, CAT = chars.MARYAM, chars.YUSUF, chars.CAT
 MY = 1512                       # линия ног Марьям (чуть дальше от камеры, чем башня)
-M_X0 = 470                      # Марьям у башни (слева)
-CAT_X0, CAT_Y0 = 655, 1526
-Y_X = 230                       # Юсуф после вбегания
+M_X0 = 436                      # Марьям у башни (слева)
+CAT_X0, CAT_Y0 = 728, 1526
+CAT_HIDE_X = CX_ - 96
+CAT_TOP_X = CX_ - 40
+Y_X = 272                       # Юсуф после вбегания
 
 
 def maryam_reach(t, x=M_X0, A=None):
@@ -136,7 +139,7 @@ def sweat_icon(cv, x, y, T, t0, size=0.9, side=1):
 
 # ------------------------------------------------------------------ БИТ 1: хук
 def cam_hook(t):
-    return sets.cam_keys(t, [(0.0, sets.Camera(560, 1350, 1.62)), (K.T_FREEZE, sets.Camera(556, 1345, 1.76)), (2.3, sets.Camera(552, 1338, 1.9))])
+    return sets.cam_keys(t, [(0.0, sets.Camera(530, 1352, 1.46)), (K.T_FREEZE, sets.Camera(528, 1348, 1.58)), (2.3, sets.Camera(526, 1342, 1.7))])
 
 
 def b_hook(c):
@@ -165,8 +168,8 @@ def sfx_hook(b):
 
 # ------------------------------------------------------------------ БИТ 2: обвал
 def cam_crash(t):
-    return sets.cam_keys(t, [(0.0, sets.Camera(552, 1338, 1.9)), (0.28, sets.Camera(552, 1338, 1.9)), (1.9, sets.Camera(520, 1270, 1.12)),
-                             (2.8, sets.Camera(500, 1250, 1.08))])
+    return sets.cam_keys(t, [(0.0, sets.Camera(526, 1342, 1.7)), (0.28, sets.Camera(526, 1342, 1.7)), (1.9, sets.Camera(560, 1270, 1.1)),
+                             (2.8, sets.Camera(540, 1250, 1.06))])
 
 
 Y_RUN = (1.5, 2.6)               # Юсуф вбегает слева
@@ -253,6 +256,11 @@ def sfx_anger(b):
 M_HIDE_X = CX_ + 4
 
 
+def peek_pose(shy=1.0, tilt=0.0, k=1.0):
+    """Марьям за подушкой: над краем видна только макушка платка (~28 px). k: 0 - стоит, 1 - прижалась."""
+    return P(facing=1, crouch=0.55 - 0.5 * k, head_pitch=0.15 + 0.15 * k, shoulders=0.3 * k, head_tilt=tilt, arm_a=(-22, 128), arm_b=(6, 8), lean=2)
+
+
 def maryam_hide_pose(t, T):
     run_k = pk(t, 0.12, 1.05)
     if run_k < 1.0:
@@ -261,13 +269,11 @@ def maryam_hide_pose(t, T):
         p = chars.run(chars.step_phase(dist, 110.0), facing=1).with_(item_b='cube:' + K.CUBE_DYE)
         return x, p
     sink = ease(pk(t, 1.05, 1.5))
-    p = P(facing=1, crouch=0.6 * sink, sy=1 - 0.02 * sink, head_pitch=0.5, shoulders=0.6, head_tilt=3 * math.sin(T * 5.0),
-          arm_a=(-22, 128), arm_b=(6, 8), lean=3)
-    return M_HIDE_X, p
+    return M_HIDE_X, peek_pose(1.0, 3 * math.sin(T * 5.0), sink)
 
 
 def cam_hide(t):
-    return sets.cam_keys(t, [(0.0, sets.Camera(540, 1255, 1.14)), (2.7, sets.Camera(625, 1262, 1.34))])
+    return sets.cam_keys(t, [(0.0, sets.Camera(560, 1255, 1.12)), (2.7, sets.Camera(620, 1262, 1.2))])
 
 
 def b_hide(c):
@@ -280,7 +286,7 @@ def b_hide(c):
         items = []
         # кот ныряет за подушку: прыжок и затем прижимается у её края
         ck = ease(pk(t, 0.45, 1.05))
-        cx = lerp(CAT_X0, 706, ck)
+        cx = lerp(CAT_X0, CAT_HIDE_X, ck)
         hop = 44 * math.sin(math.pi * pk(t, 0.45, 1.05))
         items.append((CAT_Y0, lambda: draw_cat(cv, cx, CAT_Y0, chars.cat_arch(0.8 * (1 - ck) + 0.3, facing=-1 if ck < 0.5 else 1, t=t).with_(bob=hop, ears=1.0), t)))
         items.append((M_HIDE_X and MY - 0.1, lambda: MARYAM.draw(cv, mx, MY, 1.0, mp, t)))
@@ -303,11 +309,11 @@ def sfx_hide(b):
 # ------------------------------------------------------------------ БИТ 5: дедушка в круглой рамке
 FRAME_C, FRAME_R = (660, 722), 184
 Y_STEP = (0.12, 0.5)
-YG_X = 276
+YG_X = 312
 
 
 def cam_grandpa(t):
-    return sets.cam_keys(t, [(0.0, sets.Camera(500, 1236, 1.2)), (6.0, sets.Camera(512, 1226, 1.28))])
+    return sets.cam_keys(t, [(0.0, sets.Camera(590, 1236, 1.18)), (6.0, sets.Camera(600, 1226, 1.24))])
 
 
 def grandpa_gesture(t, amp):
@@ -347,8 +353,8 @@ def b_grandpa(c):
         yp = yp.with_(arm_a=(15 + 12 * hold, 6), arm_b=(15 + 12 * hold, 6))
     with c.world():
         items = []
-        items.append((CAT_Y0, lambda: draw_cat(cv, 706, CAT_Y0, chars.cat_ears_back(facing=1).with_(bob=0), t)))
-        mp = P(facing=1, crouch=0.6, sy=0.98, head_pitch=0.5, shoulders=0.6, arm_a=(-22, 128), arm_b=(6, 8), lean=3)
+        items.append((CAT_Y0, lambda: draw_cat(cv, CAT_HIDE_X, CAT_Y0, chars.cat_ears_back(facing=1).with_(bob=0), t)))
+        mp = peek_pose()
         items.append((MY - 0.1, lambda: MARYAM.draw(cv, M_HIDE_X, MY, 1.0, mp, t)))
         items.append((1538, lambda: K.draw_cushion(cv)))
         items.append((FY + 6, lambda: YUSUF.draw(cv, yx, FY + 6, 1.0, yp, t)))
@@ -395,7 +401,7 @@ def yusuf_audhu(t, l0, l1, T):
 
 
 def cam_audhu(t):
-    return sets.cam_keys(t, [(0.0, sets.Camera(470, 1250, 1.2)), (5.9, sets.Camera(500, 1240, 1.34))])
+    return sets.cam_keys(t, [(0.0, sets.Camera(540, 1250, 1.16)), (5.9, sets.Camera(570, 1240, 1.26))])
 
 
 def b_audhu(c):
@@ -409,8 +415,8 @@ def b_audhu(c):
     with c.world():
         items = []
         ear = clamp01(1 - blue / 0.55)
-        items.append((CAT_Y0, lambda: draw_cat(cv, 712, CAT_Y0, chars.cat_ears_back(facing=1).with_(ears=ear), t)))
-        mp = P(facing=1, crouch=0.6, sy=0.98, head_pitch=0.5 - 0.3 * (1 - ear), shoulders=0.6 * ear, arm_a=(-22, 128), arm_b=(6, 8), lean=3)
+        items.append((CAT_Y0, lambda: draw_cat(cv, CAT_HIDE_X, CAT_Y0, chars.cat_ears_back(facing=1).with_(ears=ear), t)))
+        mp = peek_pose(1.0, 0.0, 0.5 + 0.5 * ear)
         items.append((MY - 0.1, lambda: MARYAM.draw(cv, M_HIDE_X, MY, 1.0, mp, t)))
         items.append((1538, lambda: K.draw_cushion(cv)))
         items.append((y_ground, lambda: YUSUF.draw(cv, AU_X, y_ground, 1.0, yp, t)))
@@ -434,7 +440,7 @@ S_OUT, S_ARR, S_GIVE = 0.5, 2.0, 2.75
 
 
 def cam_sorry(t):
-    return sets.cam_keys(t, [(0.0, sets.Camera(560, 1262, 1.16)), (4.4, sets.Camera(548, 1252, 1.1))])
+    return sets.cam_keys(t, [(0.0, sets.Camera(600, 1262, 1.12)), (4.4, sets.Camera(590, 1252, 1.06))])
 
 
 def b_sorry(c):
@@ -453,8 +459,7 @@ def b_sorry(c):
         ysit = K.reach(YUSUF, ysit.with_(lean=1.5 + 5 * take * (1 - back)), AU_X, SIT_Y, 1.0, tgt, t)
     # Марьям
     if t < S_OUT:
-        mx, mp = M_HIDE_X, P(facing=1, crouch=0.5 * (1 - ease(pk(t, 0.0, S_OUT))), sy=1.0, head_pitch=0.3, head_tilt=-4, arm_a=(-22, 128), arm_b=(6, 8), lean=3)
-        mp = mp.with_(shoulders=0.5 * (1 - ease(pk(t, 0, S_OUT))))
+        mx, mp = M_HIDE_X, peek_pose(1.0, -4, 1.0 - 0.5 * ease(pk(t, 0.0, S_OUT))).with_(crouch=0.05 * ease(pk(t, 0.0, S_OUT)) * 0 - 0.0 + 0.3 * ease(pk(t, 0.0, S_OUT)) * 0)
         mface = 1
     else:
         wk = ease(pk(t, S_OUT, S_ARR))
@@ -471,7 +476,7 @@ def b_sorry(c):
     with c.world():
         items = []
         cat_p = chars.cat_tail_wag(t, facing=1, freq=1.4, amp=14).with_(ears=-0.2, head_turn=0.5)
-        items.append((CAT_Y0, lambda: draw_cat(cv, 700, CAT_Y0, cat_p, t)))
+        items.append((CAT_Y0, lambda: draw_cat(cv, CAT_HIDE_X, CAT_Y0, cat_p, t)))
         items.append((MY - 0.1 if t < S_OUT + 0.5 else MY + 3, lambda: MARYAM.draw(cv, mx, MY, 1.0, mp, t)))
         items.append((1538, lambda: K.draw_cushion(cv)))
         items.append((SIT_Y, lambda: YUSUF.draw(cv, AU_X, SIT_Y, 1.0, ysit, t)))
@@ -633,13 +638,13 @@ def b_build(c):
     # кот: ныряет из-за подушки на верхушку и кладёт мячик
     jk = pk(t, T_CAT_JUMP, T_CAT_LAND)
     if t < T_CAT_JUMP:
-        cx, cy_, cpose = 706, CAT_Y0, chars.cat_tail_wag(T, facing=1, freq=1.6, amp=14).with_(head_turn=0.4, ears=-0.1)
+        cx, cy_, cpose = CAT_HIDE_X, CAT_Y0, chars.cat_tail_wag(T, facing=1, freq=1.6, amp=14).with_(head_turn=0.4, ears=-0.1)
     elif t < T_CAT_LAND:
-        cx = lerp(706, 770, ease(jk))
+        cx = lerp(CAT_HIDE_X, CAT_TOP_X, ease(jk))
         cy_ = lerp(CAT_Y0, CT_ + 6, ease(jk)) - 120 * math.sin(math.pi * jk)
         cpose = chars.cat_jump(jk, facing=-1 if jk > 0.35 else 1).with_(bob=0)
     else:
-        cx, cy_ = 770, CT_ + 6
+        cx, cy_ = CAT_TOP_X, CT_ + 6
         thr = pk(t, T_THROW - 0.5, T_THROW)
         cpose = chars.cat_paw_reach(ease(thr) if t < T_THROW + 0.2 else 1.0 - ease(pk(t, T_THROW + 0.2, T_THROW + 0.6)), facing=-1).with_(tail_wag=14 if t > T_BALL_REST else 6, tail_freq=1.6 if t > T_BALL_REST else 0.8)
         if t > T_BALL_REST + 0.2:
@@ -674,7 +679,7 @@ def b_build(c):
             paw = CAT.anchor('paw', cx, cy_, 1.0, cpose, T)
             sets.draw_prop(cv, 'ball', paw[0] - 6, paw[1] + 20, 0, bsc)
         elif t >= T_THROW:
-            paw = CAT.anchor('paw', 770, CT_ + 6, 1.0, chars.cat_paw_reach(1.0, facing=-1), T_THROW)
+            paw = CAT.anchor('paw', CAT_TOP_X, CT_ + 6, 1.0, chars.cat_paw_reach(1.0, facing=-1), T_THROW)
             s_ = pk(t, T_THROW, T_BALL_REST - 0.2)
             bx = lerp(paw[0] - 10, rest_xy[0], ease(s_))
             by = lerp(paw[1] + 18, rest_xy[1], s_ ** 1.0) - 4 * 120 * s_ * (1 - s_)
@@ -698,7 +703,7 @@ def sfx_build(b):
 
 # ------------------------------------------------------------------ сборка
 def cam_build(t):
-    return sets.cam_keys(t, [(0.0, sets.Camera(570, 1240, 1.12)), (END_BUILD, sets.Camera(600, 1215, 1.02))])
+    return sets.cam_keys(t, [(0.0, sets.Camera(620, 1240, 1.06)), (END_BUILD, sets.Camera(650, 1215, 1.0))])
 
 
 BEATS = [

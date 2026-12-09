@@ -17,12 +17,12 @@ from shorts.common.paper import clamp01, lerp, mix, shade, tint
 # ------------------------------------------------------------------ раскладка мира (плоскость героев)
 BASE_Y = 1500            # линия ног и основание башни
 TOWER_X = 560
-CUBE_SC = 1.05           # масштаб кубика (52 px * 1.05)
-STEP = 52.0              # шаг по высоте в башне
+CUBE_SC = 1.15           # масштаб кубика (52 px * 1.05)
+STEP = 57.0              # шаг по высоте в башне
 N_OLD = 6                # старая башня (~312 px)
 N_NEW = 7                # новая башня (выше) + мячик сверху
 TOWER_COLS = ('terra', 'sky', 'olive', 'sand2', 'pink', 'terra')
-CUSHION_X, CUSHION_Y, CUSHION_W, CUSHION_H = 800, 1538, 260, 340
+CUSHION_X, CUSHION_Y, CUSHION_W, CUSHION_H = 880, 1538, 250, 340
 CUBE_DYE = 'glow'        # жёлтый кубик Марьям (тот, что она потом протягивает Юсуфу)
 
 
@@ -36,7 +36,7 @@ def tower_pose(i, n, A, bx=TOWER_X, by=BASE_Y, step=STEP):
 
 
 T_FREEZE = 0.92          # когда в хуке кадр замирает
-A_FREEZE = 30.0          # смещение верха башни в момент стоп-кадра
+A_FREEZE = -28.0          # смещение верха башни в момент стоп-кадра
 
 
 def sway(t):
@@ -67,27 +67,27 @@ def draw_tower(cv, n, A, t=0.0, n_show=None, pop=None, bx=TOWER_X, by=BASE_Y, co
 class Collapse:
     """Обвал башни: каждый кубик - набор баллистических отрезков с отскоком (g, restitution), затем скольжение и поворот в покой.
     t - секунды от начала обвала. Детерминировано по seed. impacts - [(t, скорость, x)] для озвучки."""
-    G = 3300.0
+    G = 2700.0
     E = 0.40
 
     def __init__(self, n, seed, bx=TOWER_X, by=BASE_Y, step=STEP):
         self.n, self.bx, self.by, self.step, self.seed = n, bx, by, step, seed
         rng = np.random.default_rng(seed)
-        self.rel = [0.17 + 0.06 * (n - 1 - i) + rng.uniform(0, 0.035) for i in range(n)]
+        self.rel = [0.17 + 0.075 * (n - 1 - i) + rng.uniform(0, 0.035) for i in range(n)]
         self.cubes = [self._sim(i, rng) for i in range(n)]
         self.impacts = sorted([(t, v, x) for cb in self.cubes for (t, v, x) in cb['imp']])
         self.rest = [(cb['x_rest'], cb['y_land']) for cb in self.cubes]
         self.rest_t = max(cb['t_rest'] for cb in self.cubes)
 
     def lean(self, t):
-        return A_FREEZE + 330.0 * (t / 0.5) ** 2
+        return A_FREEZE - 330.0 * (t / 0.5) ** 2
 
     def _sim(self, i, rng):
         n, G = self.n, self.G
         u = i / max(1, n - 1)
         t = self.rel[i]
         x, y, a = tower_pose(i, n, self.lean(t), self.bx, self.by, self.step)
-        sign = 1.0 if rng.random() < 0.55 else -1.0
+        sign = 1.0 if rng.random() < (0.5 - 0.22 * u) else -1.0
         vx = sign * (190 + 260 * u ** 0.8 * rng.uniform(0.55, 1.15)) + rng.normal(0, 40)
         vy = -rng.uniform(120, 480) * (0.35 + 0.65 * u)
         w = rng.uniform(-1, 1) * 620.0
@@ -180,7 +180,7 @@ def pick_seed(n=N_OLD, lo=1, hi=500):
     return best
 
 
-SEED = 154
+SEED = 10946
 COLLAPSE = None
 
 
