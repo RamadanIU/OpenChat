@@ -12,3 +12,6 @@ __pycache__/
 */work/
 */out/*.wav
 */out/*.log
+*/out/stills/
+*/out/sheet*.png
+*/out/still*.png
