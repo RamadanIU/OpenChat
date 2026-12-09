@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.tts_state/
+.cache/
+**/build/
+**/frames/
