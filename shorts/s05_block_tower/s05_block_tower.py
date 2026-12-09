@@ -258,7 +258,7 @@ M_HIDE_X = CX_ + 4
 
 def peek_pose(shy=1.0, tilt=0.0, k=1.0):
     """Марьям за подушкой: над краем видна только макушка платка (~28 px). k: 0 - стоит, 1 - прижалась."""
-    return P(facing=1, crouch=0.55 - 0.5 * k, head_pitch=0.15 + 0.15 * k, shoulders=0.3 * k, head_tilt=tilt, arm_a=(-22, 128), arm_b=(6, 8), lean=2)
+    return P(facing=1, crouch=max(0.0, 0.45 - 0.5 * k), head_pitch=0.05 + 0.1 * k, shoulders=0.12 * k, head_tilt=tilt, arm_a=(-22, 128), arm_b=(6, 8), lean=2)
 
 
 def maryam_hide_pose(t, T):
@@ -386,7 +386,7 @@ SIT_Y = FY + 14
 def yusuf_audhu(t, l0, l1, T):
     """Садится на ковёр, вдох, читает сидя, выдох. l0/l1 - начало/конец реплики в бите."""
     stand = yusuf_anger(T, t, 0.0).with_(lean=1.5, shoulders=0.35, head_pitch=0.15, arm_a=(27, 6), arm_b=(27, 6))
-    sit_rest = chars.sit_cross(facing=1).with_(arm_a=(24, 46), arm_b=(24, 46), lean=1.5, head_pitch=0.1)
+    sit_rest = chars.sit_cross(facing=1).with_(arm_a=(14, 28), arm_b=(14, 28), lean=1.5, head_pitch=0.1)
     s = ease(pk(t, 0.05, 0.68))
     p = chars.lerp_pose(stand, sit_rest, s)
     p = p.with_(bob=p.bob + 10 * math.sin(math.pi * pk(t, 0.45, 0.8)) * 0.0)
@@ -394,7 +394,7 @@ def yusuf_audhu(t, l0, l1, T):
     exh = ease(pk(t, l1 + 0.0, l1 + 0.85))               # выдох
     held = inh * (1 - exh)
     p = p.with_(bob=p.bob + 7 * held, lean=p.lean - 3.5 * held, head_pitch=p.head_pitch - 0.45 * held, shoulders=p.shoulders * (1 - 0.8 * held) - 0.0,
-                arm_a=(p.arm_a[0] + 8 * held, p.arm_a[1] + 10 * held), arm_b=(p.arm_b[0] + 8 * held, p.arm_b[1] + 10 * held))
+                arm_a=(p.arm_a[0] + 5 * held, p.arm_a[1] + 6 * held), arm_b=(p.arm_b[0] + 5 * held, p.arm_b[1] + 6 * held))
     # после выдоха: плечи опущены, голова чуть склонена, ровная спокойная посадка
     p = p.with_(shoulders=p.shoulders + 0.30 * exh, head_pitch=p.head_pitch + 0.10 * exh)
     return p
@@ -450,7 +450,7 @@ def b_sorry(c):
     # Юсуф сидит спокойно, голова поднята; принимает кубик после S_GIVE
     hand_t = ease(pk(t, S_ARR + 0.15, S_GIVE))
     cube_at_m = (SORRY_X - 78, FY - 52)
-    ysit = chars.sit_cross(facing=1).with_(arm_a=(24, 46), arm_b=(24, 46), lean=1.5, head_pitch=-0.05, shoulders=0.1)
+    ysit = chars.sit_cross(facing=1).with_(arm_a=(14, 28), arm_b=(14, 28), lean=1.5, head_pitch=-0.05, shoulders=0.1)
     if t > S_ARR + 0.15:
         take = ease(pk(t, S_ARR + 0.2, S_GIVE))
         back = ease(pk(t, S_GIVE + 0.05, S_GIVE + 0.7))
@@ -572,7 +572,7 @@ def b_build(c):
                 su = ease(pk(t, 0.0, 0.42))
                 xw = lerp(AU_X, Y_HOME, ease(pk(t, 0.22, 0.62)))
                 x = xw
-                base = chars.lerp_pose(chars.sit_cross(facing=1).with_(arm_a=(24, 46), arm_b=(24, 46), lean=1.5, head_pitch=-0.05),
+                base = chars.lerp_pose(chars.sit_cross(facing=1).with_(arm_a=(14, 28), arm_b=(14, 28), lean=1.5, head_pitch=-0.05),
                                        chars.idle(T, facing=1).with_(head_pitch=0.2), su)
                 if t < 0.62 and t > 0.22:
                     base = chars.walk(chars.step_phase(xw - AU_X, 85.0), facing=1).with_(arm_b=(14, 10))

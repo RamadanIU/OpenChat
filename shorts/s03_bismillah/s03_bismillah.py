@@ -176,10 +176,10 @@ def stage(c, yp, cp, mp=M_FOLD, hp=None, hxy=(HX, HY), spoon=None, yxy=(YX, YY, 
     out = {}
     with c.world():
         cv = c.cv
-        cush(cv, CATX, CATY - 4, 200, 62, 'sky2', 'sand', 11)
-        cush(cv, YX, YY - 4, 270, 84, 'olive', 'sand', 21)
-        cush(cv, HX, HY - 4, 310, 90, 'terra', 'sand', 31)
-        cush(cv, MX, MY - 4, 250, 80, 'olive', 'sand', 41)
+        cush(cv, CATX, CATY + 20, 200, 52, 'sky2', 'sand', 11)
+        cush(cv, YX, YY + 22, 250, 54, 'olive', 'sand', 21)
+        cush(cv, HX, HY + 22, 290, 56, 'terra', 'sand', 31)
+        cush(cv, MX, MY + 22, 230, 52, 'olive', 'sand', 41)
         chars.MARYAM.draw(cv, MX, MY, 1.0, mp, t)
         table_set(cv, spoon)
         if hp is not None:
