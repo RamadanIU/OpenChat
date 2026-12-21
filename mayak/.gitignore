@@ -1,0 +1,11 @@
+__pycache__/
+work/cache/
+work/test/
+work/scenes/
+work/examples/
+work/REFERENCE.md
+work/*.wav
+work/tts_fast/
+work/*.log
+work/video_only.mp4
+work/list.txt
