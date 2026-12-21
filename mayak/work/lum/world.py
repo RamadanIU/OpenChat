@@ -94,7 +94,7 @@ def rockfield(w, h, L, seed=0, cell=46, c0='#8d8078', c1='#5d5560', stretch=1.7,
     rm = lambda z: cv2.remap(z, xx + wx, yy + wy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT); gx, gy, tone = blur(rm(gx), 1.3), blur(rm(gy), 1.3), rm(tone)
     fn = fbm(w, h, 24, 4, seed + 7); gx += cv2.Sobel(fn, cv2.CV_32F, 1, 0) * 1.2; gy += cv2.Sobel(fn, cv2.CV_32F, 0, 1) * 1.2
     nz = 1 / np.sqrt(1 + gx * gx + gy * gy); nx, ny = gx * nz, gy * nz; al = ramp(np.clip(.5 + tone + (fbm(w, h, 200, 4, seed + 8) - .5) * .6, 0, 1), [(0, c1), (1, c0)])
-    if moss: mm = sst(-ny + (fbm(w, h, 70, 5, seed + 9) - .5) * 1.7, .5, .95)[..., None]; al = al * (1 - mm * .8) + np.array(hx(moss), F) * mm * .8
+    if moss: mm = sst(-ny + (fbm(w, h, 70, 5, seed + 9) - .5) * 1.7, .5, .95)[..., None]; al = al * (1 - mm * .5) + np.array(hx(moss), F) * mm * .5
     return lit_flat(al, nx, ny, nz, L)
 
 def lit_flat(al, nx, ny, nz, L, ao=1.0):
@@ -173,15 +173,15 @@ def bush(cv, x, y, s, L, seed=0, cols=('#1f4a35', '#3f7a3f', '#9dbb58'), berries
             if berries and rng.random() < .05: cv.drawCircle(cx + dx * r, cy + dy * r * .85, ls * .7, paint(lum(hx(berries), .9)))
 
 # ---------------------------------------------------------------- постройки (в G-буфер)
-def lighthouse(g, x, y, h, lamp=0., win=0., door=0., bricks=1.):
+def lighthouse(g, x, y, h, lamp=0., win=0., door=0., bricks=1., dk=1., only_base=False):
     """маяк: (x,y) — середина основания, h — полная высота"""
-    M = T(x, y, h / 1000.); WH, RD, ST = '#f6efe2', '#c9503a', '#8f8a88'
+    M = T(x, y, h / 1000.); WH, RD, ST = ('#f6efe2', '#c9503a', '#8f8a88') if not only_base else ('#d8cbb6', '#b5432f', '#7d7674')
     body = curve([(-118, 6), (-100, -200), (-82, -420), (-70, -700), (70, -700), (82, -420), (100, -200), (118, 6)], True, .35)
     def deco(c):
         for a, b in ((-200, -330), (-470, -590)): c.drawPath(curve([(-140, a), (0, a + 16), (140, a), (140, b), (0, b + 14), (-140, b)], True, .5), paint(RD))
         c.drawPath(curve([(-140, -8), (0, 8), (140, -8), (140, -60), (0, -44), (-140, -60)], True, .5), paint(ST))
         rng = np.random.default_rng(3)
-        for i in range(70): c.drawPath(oval(rng.random() * 220 - 110, -rng.random() * 700, 4 + rng.random() * 18, 2 + rng.random() * 5), paint('#c9b9a0', .16))
+        for i in range(0 if only_base else 70): c.drawPath(oval(rng.random() * 220 - 110, -rng.random() * 700, 4 + rng.random() * 18, 2 + rng.random() * 5), paint('#c9b9a0', .16))
     def bump(c):
         if not bricks: return
         for j in range(0, 50):
@@ -194,10 +194,13 @@ def lighthouse(g, x, y, h, lamp=0., win=0., door=0., bricks=1.):
         a2 = skia.Path(); a2.moveTo(wx - 12, wy); a2.lineTo(wx - 12, wy - 32); a2.arcTo(skia.Rect(wx - 12, wy - 45, wx + 12, wy - 21), 180, 180, False); a2.lineTo(wx + 12, wy); a2.close(); g.add(a2, mixc('#28405a', '#ffcf7a', win), R=6, M=M, emis=mixc('#060a10', '#ffb850', win), ao=0, spec=.6)
         g.add(ribbon([(wx, wy), (wx, wy - 44)], 2.6), '#5d5148', R=2, M=M, ao=0); g.add(ribbon([(wx - 12, wy - 20), (wx + 12, wy - 20)], 2.6), '#5d5148', R=2, M=M, ao=0)
     # дверь
+    M0 = M; M = cat_m(M, ('preTranslate', 61, 0), ('preScale', dk, dk), ('preTranslate', -61, 0))
     a = skia.Path(); a.moveTo(28, 2); a.lineTo(28, -62); a.arcTo(skia.Rect(28, -96, 94, -30), 180, 180, False); a.lineTo(94, -4); a.close(); g.add(a, ST, R=8, M=M, ao=.3, aos=6)
     a = skia.Path(); a.moveTo(37, 2); a.lineTo(37, -60); a.arcTo(skia.Rect(37, -86, 85, -38), 180, 180, False); a.lineTo(85, -2); a.close()
     g.add(a, mixc('#2f7f8a', '#ffcf7a', door), R=8, M=M, ao=.2, emis=mixc('#000000', '#ffb850', door) if door else None, bump=lambda c: [c.drawLine(37 + i * 9.6, 5, 37 + i * 9.6, -90, paint((.1, .1, .1), .9, 1.4)) for i in range(1, 5)])
     if not door: g.add(oval(77, -34, 3, 3), '#e0b050', R=3, M=M, spec=1)
+    dr = P(M, 61, 0); M = M0
+    if only_base: return dict(door=dr)
     # галерея
     g.add(curve([(-72, -698), (-104, -730), (104, -730), (72, -698)], True, .2), ST, R=16, M=M, ao=.45, aos=14, aod=(0, 10)); g.add(rrect(-116, -746, 116, -728, 5), '#d9d0c2', R=8, M=M, ao=.3)
     # фонарная комната
@@ -211,7 +214,7 @@ def lighthouse(g, x, y, h, lamp=0., win=0., door=0., bricks=1.):
     g.add(rrect(-72, -884, 72, -864, 6), '#b9674a', R=8, M=M, ao=.3)
     g.add(curve([(-70, -882), (-60, -918), (-30, -952), (0, -966), (30, -952), (60, -918), (70, -882)], True, .55), '#3f9a96', R=60, M=M, spec=.5, ao=.25, bump=lambda c: [c.drawPath(curve([(i * 17, -880), (i * 14, -920), (0, -968)], False), paint((.85, .85, .85), .9, 3, blur_=1)) for i in range(-4, 5)])
     g.add(ribbon([(0, -962), (0, -992)], 5), '#3f9a96', R=3, M=M, ao=0); g.add(oval(0, -994, 8, 8), '#e0b050', R=8, M=M, spec=1, ao=0)
-    return dict(lamp=P(M, 0, -804), door=P(M, 61, 0), gal=P(M, 0, -746))
+    return dict(lamp=P(M, 0, -804), door=dr, gal=P(M, 0, -746))
 
 def cottage(g, x, y, s, win=0., seed=0):
     """домик смотрителя: (x,y) — середина основания, s — ширина"""
@@ -286,9 +289,10 @@ def foam(fr, dist, y0, x, t, col=(1, 1, 1), k=.6, n0=None):
 class Sway:
     """слой RGBA (premul uint8) + карта гибкости 0..1 -> ветер. lw — длина волны ветра"""
     def __init__(s, img, flex, amp=9., lw=420., speed=1.0):
-        s.img = img; s.h, s.w = img.shape[:2]; f = flex.astype(F) / 255. if flex.dtype == np.uint8 else flex; s.f = blur(f[..., 0] if f.ndim == 3 else f, 1.2) * amp; s.yy, s.xx = np.mgrid[0:s.h, 0:s.w].astype(F); s.ph = s.xx / lw * 6.283 + fbm(s.w, s.h, 300, 3, 5) * 5; s.speed = speed
+        s.img = img; s.h, s.w = img.shape[:2]; f = flex.astype(F) / 255. if flex.dtype == np.uint8 else flex; s.f = blur(f[..., 0] if f.ndim == 3 else f, 1.2) * amp; s.yy, s.xx = np.mgrid[0:s.h, 0:s.w].astype(F); s.speed = speed
+        hh, ww = s.h // 12 + 2, s.w // 12 + 2; s.ph = np.arange(ww, dtype=F)[None] * 12 / lw * 6.283 + fbm(ww, hh, 26, 3, 5) * 5
     def at(s, t, gust=1., x0=0, x1=None):
-        sl = slice(x0, x1); t = t * s.speed; p = s.ph[:, sl]; d = (np.sin(p - t * 1.7) * .65 + np.sin(p * 2.3 - t * 3.1) * .25 + .25) * s.f[:, sl] * gust
+        t = t * s.speed; p = s.ph; d = np.sin(p - t * 1.7) * .65 + np.sin(p * 2.3 - t * 3.1) * .25 + .25; d = cv2.resize(d.astype(F), (s.w, s.h), interpolation=cv2.INTER_LINEAR); sl = slice(x0, x1); d = d[:, sl] * s.f[:, sl] * gust
         return cv2.remap(s.img, s.xx[:, sl] - d, s.yy[:, sl] + np.abs(d) * .12, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
 
 def pre8(rgba, seed=0):

@@ -22,7 +22,7 @@ def glow_sprite(core=.07, n=128, col=(1., .86, .42), hot=(1., .98, .85)):
     o = np.clip(np.array(col, F) * g[..., None] + np.array(hot, F) * c[..., None], 0, 1); a = o.max(-1); return to_img(np.dstack([(o * 255).astype(np.uint8), np.minimum(255, a * 255 + 1).astype(np.uint8)]))
 @functools.lru_cache(None)
 def bokeh_sprite(n=160, col=(1., .84, .42)):
-    y, x = np.mgrid[0:n, 0:n].astype(F); d = np.sqrt((x - n / 2 + .5) ** 2 + (y - n / 2 + .5) ** 2) / (n / 2); g = sst(.86 - d, 0, .1) * (.30 + .30 * np.clip(d / .86, 0, 1) ** 4) + np.exp(-(d / .5) ** 2) * .1 * np.clip(1 - d, 0, 1); o = np.array(col, F) * g[..., None]
+    y, x = np.mgrid[0:n, 0:n].astype(F); d = np.sqrt((x - n / 2 + .5) ** 2 + (y - n / 2 + .5) ** 2) / (n / 2); g = sst(.80 - d, -.06, .22) * (.17 + .13 * np.clip(d / .8, 0, 1) ** 4) + np.exp(-(d / .34) ** 2) * .22 * np.clip(1 - d, 0, 1); o = np.array(col, F) * g[..., None]
     return to_img(np.dstack([(o * 255).astype(np.uint8), (o.max(-1) * 255).astype(np.uint8)]))
 PLUS = skia.BlendMode.kPlus
 SAMP = skia.SamplingOptions(skia.FilterMode.kLinear)
@@ -76,7 +76,7 @@ class Frame:
                 r8 = r / 8.; x0, x1, y0, y1 = int(max(0, lx / 8 - r8 * 2.4)), int(min(240, lx / 8 + r8 * 2.4 + 1)), int(max(0, ly / 8 - r8 * 2.4)), int(min(135, ly / 8 + r8 * 2.4 + 1))
                 if x1 <= x0 or y1 <= y0: continue
                 g = np.exp(-((xx[y0:y1, x0:x1] - lx / 8) ** 2 + (yy[y0:y1, x0:x1] - ly / 8) ** 2) / (r8 * r8)) * k; lm[y0:y1, x0:x1] += g[..., None] * np.array(c, F)
-            lm = cv2.resize(lm, (W, H), interpolation=cv2.INTER_LINEAR); x = x + (x * .9 + .035) * lm
+            lm = lm / (1 + lm * .55); lm = cv2.resize(lm, (W, H), interpolation=cv2.INTER_LINEAR); x = x + (x * .9 + .035) * lm * (1 - .72 * np.clip(x.max(-1, keepdims=True), 0, 1) ** 1.5)
         if A.any():
             a = A[..., :3].astype(F) / 255.
             if s.beamk:
@@ -96,7 +96,7 @@ class Frame:
         lum = (x[..., 0] * .3 + x[..., 1] * .59 + x[..., 2] * .11)[..., None]
         if grade: sh_, hi = np.array(grade[0], F), np.array(grade[1], F); x = x * (1 + (hi - 1) * np.clip(lum, 0, 1)) + sh_ * (1 - np.clip(lum * 1.6, 0, 1))
         if sat != 1: x = lum + (x - lum) * sat
-        x = np.clip(x, 0, 1.35); x = np.where(x > .86, .86 + (x - .86) * .42, x) if x.max() > .9 else x
+        x = np.where(x > .80, .80 + .24 * (1 - np.exp(-(x - .80) / .21)), x) if x.max() > .80 else x
         if vig: x = x * _vig()[..., None] ** vig if vig != .28 else x * _vig28()[..., None]
         if fade < 1: x = x * fade
         return dither(x, seed, 1.5)
@@ -118,7 +118,7 @@ class Flies:
             z = s.z[i]
             if not (zr[0] <= z < zr[1]): continue
             xx, yy = (x[i], y[i]) if over is None else over(i, x[i], y[i]); bl = z > 1.75
-            F_.fly(xx, yy, s.size * z * (1.5 if bl else 1.), k * b[i] * (.55 if bl else 1.), 1. if bl else 0.)
+            F_.fly(xx, yy, s.size * z * (1.15 if bl else 1.), k * b[i] * (.55 if bl else 1.), 1. if bl else 0.)
             if light and b[i] > .4 and not bl and i % 3 == 0: F_.light(xx, yy, 60 * z, (1., .80, .35), light * b[i] * k)
 
 # ------------------------------------------------ текст

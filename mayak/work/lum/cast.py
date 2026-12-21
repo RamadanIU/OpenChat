@@ -37,13 +37,13 @@ class Hero(_K):
                  top=mp(_add(J['Hc'], (math.sin(math.radians(180 - J['HL'])), math.cos(math.radians(180 - J['HL']))), b['head'] * 1.15)), M=M, J=J, p=p, ylow=ylow, h=h, x=x, y=y, face=face)
         return o
 
-    def draw(s, cv, x, y, h, p=None, L=None, face=1., t=0., held=None, heldb=None, reach=None, flow=.15, tail=None, over=None, shadow=.45, brush=.1, wrap=None, behind=None, scol='#0a1020', pre=None):
+    def draw(s, cv, x, y, h, p=None, L=None, face=1., t=0., held=None, heldb=None, reach=None, flow=.15, tail=None, over=None, shadow=.45, brush=.1, wrap=None, behind=None, scol='#0a1020', pre=None, margin=.34):
         """held(gb, (hx,hy), h) — предмет в передней руке, heldb — в задней; tail — мировая точка конца шарфа;
         over(gb, o) — поверх героя (ведро, ветки), behind(gb,o) — позади. Возвращает точки суставов (px)."""
         o = s.place(x, y, h, p, face, reach); J, M, p = o['J'], o['M'], o['p']
         pts = [o[k] for k in ('hf', 'hb', 'head', 'pelvis', 'ff', 'fb', 'top')]
         if tail: pts.append(tail)
-        m = .34 * h; x0 = min(q[0] for q in pts) - m; x1 = max(q[0] for q in pts) + m; y0 = min(q[1] for q in pts) - m; y1 = max(q[1] for q in pts) + m * .8
+        m = margin * h; x0 = min(q[0] for q in pts) - m; x1 = max(q[0] for q in pts) + m; y0 = min(q[1] for q in pts) - m; y1 = max(q[1] for q in pts) + m * .8
         x0, y0, x1, y1 = max(x0, -80), max(y0, -80), min(x1, W + 80), min(y1, H + 80)
         if x1 - x0 < 8 or y1 - y0 < 8: return o
         g = GB(x1 - x0, y1 - y0, math.floor(x0), math.floor(y0)); s.g = g
@@ -215,8 +215,8 @@ class Hero(_K):
         # пряди надо лбом и у виска
         if not bk:
             sh = .3 * (lk - .45)
-            if not old:       # рваная чёлка из-под шапочки и клинышек виска
-                tf = [(-1.0, -.5), (-.98, .02), (-.8, .12), (-.72, -.06), (-.60, .04), (-.5, -.18), (-.36, -.1), (-.24, -.26), (-.06, -.14), (.08, -.3), (.26, -.2), (.38, -.36), (.56, -.28), (.68, -.42), (.95, -.5), (.4, -.8), (-.5, -.8)]
+            if not old:       # клинышек волос у виска (лоб чистый)
+                tf = [(-1.0, -.5), (-.98, .02), (-.8, .12), (-.72, -.06), (-.60, .04), (-.5, -.20), (-.42, -.36), (-.36, -.8), (-.5, -.8)]
                 fr = curve([(x + (sh if x > -.9 else 0), y) for x, y in tf], True, .28)
             else: fr = curve([(-1.0, -.5), (-.98, .3), (-.78, .5), (-.6, .3), (-.58, -.1), (-.4, -.2), (-.3, -.6)], True, .4)
             g.add(fr, c['hair'], R=.16, M=M, bump=lambda cv: strands(cv, 7), bk=1.6, ao=.4, aos=.09)

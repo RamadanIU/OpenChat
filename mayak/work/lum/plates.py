@@ -75,7 +75,7 @@ def cape(tod, lamp=0, win=None):
     st = haze_over(st, tod, hk + .06)
     full = comp(st, land)
     m = full[..., 3]; d = cv2.distanceTransform((m[640:] < .5).astype(np.uint8), cv2.DIST_L2, 5)
-    info['flex'] = fa[..., 0][380:620]; info['dist'] = np.minimum(d, 200).astype(F); return pre8(full, 7), info
+    d[:, :1240] = np.where(np.arange(640, h)[:, None] < np.interp(np.arange(1240), [830, 914, 930, 965, 1128, 1138, 1239], [745, 745, 760, 778, 778, 792, 792])[None] - 4, 200, d[:, :1240]); info['flex'] = fa[..., 0][380:620]; info['dist'] = np.minimum(d, 200).astype(F); return pre8(full, 7), info
 
 @cached
 def far_land(tod, hz=640, seed=5):

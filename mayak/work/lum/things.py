@@ -141,7 +141,7 @@ def lantern(g, x, y, s, lit=1., rot=0.):
 def jar(g, x, y, s, lid=1., glow=0., t=0., n=0, oil=0., rot=0., seed=0):
     """стеклянная банка, (x,y) — низ по центру; высота ≈ 120*s; n — светлячков внутри, oil 0..1"""
     M = T(x, y, s, rot); body = curve([(-34, -2), (-40, -20), (-40, -74), (-27, -94), (27, -94), (40, -74), (40, -20), (34, -2)], True, .45)
-    g.add(body, mixc('#7fb3b8', '#ffe39a', .75 * glow), R=16, M=M, alpha=.34 + .22 * glow, emis=mixc('#04101a', '#ffc950', .8 * glow), spec=1., ao=.15)
+    g.add(body, mixc('#9fd0d6', '#ffd98a', .75 * glow), R=16, M=M, alpha=.46 + .14 * glow, emis=mixc('#1d3d4a', '#f0a93a', .75 * glow), spec=1., ao=.15)
     if oil > 0:
         top = lerp(-6, -84, oil); g.add(curve([(-33, -4), (-37, -20), (-37, top), (37, top), (37, -20), (33, -4)], True, .3), '#d99a2b', R=14, M=M, alpha=.88, ao=0, spec=.8, emis='#5a3806')
         g.add(oval(0, top, 37, 6), '#f3c766', R=4, M=M, ao=0)
@@ -194,15 +194,16 @@ def fishy(g, x, y, s, rot=0., fx=1.):
     g.add(curve([(-38, 0), (-10, -13), (22, -10), (38, 1), (22, 11), (-10, 12)], True, .5), '#82b8c9', R=11, M=M, spec=1., ao=.2, deco=lambda c: [c.drawPath(curve([(-40, 6), (0, 9), (40, 5)], False), paint('#e6f2ee', .8, 7)), c.drawPath(curve([(20, -9), (15, 0), (20, 9)], False), paint('#4d8296', .8, 1.8))])
 
 def branches(g, x, y, s, t=0., n=9, spread=1., seed=0, eaten=0.):
-    """ветки-маскировка вокруг точки"""
+    """ветки-маскировка вокруг точки: сначала прутья, потом листья; у корня — пучок листвы"""
+    lv = lambda lx, ly, la, k, c: g.add(curve([(-s * .15 * k, 0), (0, -s * .075 * k), (s * .17 * k, 0), (0, s * .075 * k)], True, .6), c, R=s * .06, M=T(lx, ly, 1, math.degrees(la)), ao=.2, aos=s * .02, bump=lambda c_: c_.drawLine(-s * .15 * k, 0, s * .17 * k, 0, paint((.1, .1, .1), .8, s * .012)))
+    B = []
     for i in range(n):
-        if i / n < eaten: continue
-        a = math.radians(-90 + (i - (n - 1) / 2) * 150 / n * spread + 4 * math.sin(t * 2 + i)); L_ = s * (1 + .3 * rnd(i, seed)); e = (x + math.cos(a) * L_, y + math.sin(a) * L_); m = (x + math.cos(a + .12) * L_ * .55, y + math.sin(a + .12) * L_ * .55)
-        g.add(ribbon([(x, y), m, e], s * .05, s * .025), '#5b4327', R=2, ao=.15, aos=3)
-        for j in range(7):
-            u = .28 + j * .115; q = (lerp(x, e[0], u), lerp(y, e[1], u)); la = a + (.85 if j % 2 else -.85); lx, ly = q[0] + math.cos(la) * s * .17, q[1] + math.sin(la) * s * .17
-            m2 = T(lx, ly, 1, math.degrees(la)); g.add(curve([(-s * .15, 0), (0, -s * .07), (s * .17, 0), (0, s * .07)], True, .6), mixc('#3f7a3c', '#86b04a', rnd(i * 7 + j, seed)), R=s * .06, M=m2, ao=.2, aos=s * .02,
-                bump=lambda c: c.drawLine(-s * .15, 0, s * .17, 0, paint((.1, .1, .1), .8, s * .012)))
+        if (i + .5) / n < eaten: continue
+        a = math.radians(-90 + (i - (n - 1) / 2) * 150 / n * spread + 4 * math.sin(t * 2 + i)); L_ = s * (.85 + .4 * rnd(i, seed)); x0, y0 = x + (i - (n - 1) / 2) / n * s * .7, y + s * .06 * (i % 2); e = (x0 + math.cos(a) * L_, y0 + math.sin(a) * L_); m = (x0 + math.cos(a + .14) * L_ * .55, y0 + math.sin(a + .14) * L_ * .55); B.append((i, a, L_, x0, y0, e)); g.add(ribbon([(x0, y0), m, e], s * .035, s * .018), '#5b4327', R=2, ao=.15, aos=3)
+    for i, a, L_, x0, y0, e in B:
+        for j in range(8):
+            u = .10 + j * .118; q = (lerp(x0, e[0], u), lerp(y0, e[1], u)); la = a + (.8 if j % 2 else -.8) * (1 - .7 * (j == 7)); lv(q[0] + math.cos(la) * s * .15, q[1] + math.sin(la) * s * .15, la, .8 + .45 * rnd(i * 5 + j, seed), mixc('#3f7a3c', '#9cc452', rnd(i * 7 + j, seed)))
+    for i, a, L_, x0, y0, e in B: lv(x0, y0 + s * .02, -1.57 + (rnd(i, seed + 2) - .5) * 2.2, 1.3, mixc('#4d8a42', '#86b04a', rnd(i, seed + 3)))
 
 def boat(cv, x, y, s, t=0., L=None, face=1., sail=1., lamp=1., rock=1., ded_fn=None, front=True, parts='all', wet=.6):
     """парусная лодка; (x,y) — ватерлиния по центру; s — длина корпуса px. ded_fn(cv, x, y, unit) рисует героя внутри лодки между бортами."""
