@@ -36,7 +36,7 @@ class Frame:
         if a < 1: p.setAlphaf(clamp01(a))
         if blend: p.setBlendMode(blend)
         if cf: p.setColorFilter(cf)
-        if scale == 1 and abs(x - round(x)) < .02 and abs(y - round(y)) < .02: s.cv.drawImage(im, round(x), round(y), skia.SamplingOptions(), p)
+        if scale == 1 and abs(x - round(x)) < .02 and abs(y - round(y)) < .02: s.cv.drawImage(im, round(x), round(y), samp_for(s.cv), p)
         else: s.cv.drawImageRect(im, skia.Rect.MakeWH(im.width(), im.height()), skia.Rect.MakeXYWH(x, y, im.width() * scale, im.height() * scale), SAMP, p)
     def glow(s, x, y, r, col=(1., .8, .4), a=1., cv=None):
         p = skia.Paint(AntiAlias=True); p.setBlendMode(PLUS); c = hx(col); n = 9

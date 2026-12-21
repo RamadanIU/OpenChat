@@ -60,7 +60,7 @@ class Hero(_K):
         if held: held(g, o['hf'], h)
         s._arm(g, J, M, 'f', p, 1.); s._neckwear(g, J, M, p, t)
         if over: over(g, o)
-        im = to_img(g.shade(L or Light(), brush)); cv.drawImage(im, g.ox, g.oy); o['gb'] = g
+        im = to_img(g.shade(L or Light(), brush)); cv.drawImage(im, g.ox, g.oy, samp_for(cv)); o['gb'] = g
         return o
 
     # ------------------------------------------------------------------ части

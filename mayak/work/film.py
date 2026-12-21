@@ -134,7 +134,7 @@ def s03(t):
         cx = mv((7.6, 700), (8.55, 835), e='linear')(t); has = grab - .12 <= t < saved
         def dr():
             tail = None
-            if has: tail = unrot(xb, 806, tip, (cx + 60, 760))
+            if has: tail = unrot(xb, 806, tip, (cx + 28 - (26 * sm((t - 9.9) / 1.) if t > 9.9 else 0) + 2 * math.sin(t * 20), 762))
             return boy_pier(F, t, pb, xb, L=L, flow=.3, tail=tail, held=(lambda g, hh, h: lantern(g, hh[0], hh[1], .8, .9)) if t >= jarred else None, shadow=.4 if abs(tip) < 6 else .15)
         rotated(F, xb, 806, tip, dr)
         md = 'sit' if t < 7.6 else 'run' if t < grab - .12 else 'hang' if t < saved else 'sit'; cat(F.cv, cx - (26 * sm((t - 9.9) / 1.) if t > 9.9 else 0) + (10 * math.sin(t * 20) * .2 if has else 0), 815, 98, md, t, L, head=(0, 0 if md != 'sit' else 6 * n1(t, 4)))
@@ -324,7 +324,7 @@ def s11(t):
         jx, jy = JX - 80 * lift, JY - 44 * lift; sprite(F.cv, jx - 160, jy - 190, jx + 160, jy + 14, L, lambda g: jar(g, jx, jy, 1.05, op, gl, t, min(16, nin)), shadow=(JX, JY, 44, .4 * (1 - lift))); 
         if gl > 0: F.glow(jx, jy - 62, 340, (1, .72, .32), .22 * gl); F.light(jx, jy - 60, 460, (1, .70, .30), .55 * gl)
         if lift > .5: sprite(F.cv, *[int(v) for v in (o['hf'][0] - 60, o['hf'][1] - 60, o['hf'][0] + 60, o['hf'][1] + 60)], L, lambda g: boy._arm(g, o['J'], o['M'], 'f', o['p'], 1.))
-    valley_stage(F, t, 0, .9, mid, n=170, near=near, pond=True, mir=True); z = 1.06 + .26 * sm((t - 4) / 10); return F.finish(bloom=.7, sat=1.08, zoom=z, focus=(960, 790))
+    valley_stage(F, t, 0, .9, mid, n=170, near=near, pond=True, mir=True); z = 1.06 + .26 * sm((t - 4) / 10); return F.finish(bloom=.7, sat=1.08, zoom=z, focus=(960, 1085))
 
 # ================================================================ 12. темно
 def s12(t):

@@ -16,7 +16,7 @@ def sprite(cv, x0, y0, x1, y1, L, fn, brush=.1, shadow=None):
     if x1 - x0 < 6 or y1 - y0 < 6: return None
     g = GB(x1 - x0, y1 - y0, math.floor(x0), math.floor(y0)); fn(g)
     if shadow: cx, y, r, a = shadow; cv.drawOval(skia.Rect(cx - r, y - r * .13, cx + r, y + r * .14), paint('#0a1020', a, blur_=max(2, r * .09)))
-    cv.drawImage(to_img(g.shade(L, brush)), g.ox, g.oy); return g
+    cv.drawImage(to_img(g.shade(L, brush)), g.ox, g.oy, samp_for(cv)); return g
 
 # ============================================================ кот
 OR, OR2, CR = '#e8893a', '#b9551f', '#f8e4c4'
@@ -145,9 +145,11 @@ def jar(g, x, y, s, lid=1., glow=0., t=0., n=0, oil=0., rot=0., seed=0):
     if oil > 0:
         top = lerp(-6, -84, oil); g.add(curve([(-33, -4), (-37, -20), (-37, top), (37, top), (37, -20), (33, -4)], True, .3), '#d99a2b', R=14, M=M, alpha=.88, ao=0, spec=.8, emis='#5a3806')
         g.add(oval(0, top, 37, 6), '#f3c766', R=4, M=M, ao=0)
-    for i in range(int(n)):
-        a = t * (0.7 + .8 * rnd(i, 5)) + i * 2.4; px, py = 27 * math.sin(a * 1.3 + i) * (.5 + .5 * rnd(i, 6)), -48 + 34 * math.sin(a + i * 1.7) * (.4 + .6 * rnd(i, 7)); b = .55 + .45 * math.sin(t * 3 + i * 1.9)
-        g.add(oval(px, py, 5.5, 5.5), '#fff2b0', R=6, M=M, emis=mixc('#e0a020', '#fffce0', b), ao=0)
+    k = int(n) if n < 6 else int(n * 1.7); fl_ = []      # рой: восходящая спираль, ближние крупнее дальних
+    for i in range(k):
+        a = t * (1.5 + .35 * rnd(i, 5)) + i * 2.39996; v = ((i + .5) / max(k, 1) + t * .045 + .05 * rnd(i, 6)) % 1; z = math.sin(a); e = min(1, 7 * v, 7 * (1 - v)); fl_.append((z, 27 * math.cos(a), -15 - 68 * v + 2.5 * math.sin(t * 2.1 + i * 1.3), e, .6 + .4 * math.sin(t * 3 + i * 1.9), math.degrees(math.atan2(-6, -27 * z * 1.5))))
+    for z, px, py, e, b, an in sorted(fl_):
+        r = (3.1 + 1.5 * z) * (.35 + .65 * e); g.add(oval(0, 0, r * 1.35, r * .85), '#fff2b0', R=4, M=cat_m(M, ('preTranslate', px, py), ('preRotate', an)), emis=mixc('#d8961c', '#fffce0', clamp01(b * (.62 + .38 * z))), ao=0)
     g.add(ribbon([(-27, -76), (-29, -30)], 5, 4), '#ffffff', R=3, M=M, alpha=.5, ao=0, emis='#7f9aa5')
     g.add(rrect(-29, -101, 29, -91, 4), '#cfe3e2', R=4, M=M, alpha=.6, spec=1, ao=0)
     if lid > 0:

@@ -180,3 +180,7 @@ def _dn():
 
 def to_img(rgba8):
     return skia.Image.fromarray(np.ascontiguousarray(rgba8), alphaType=skia.kPremul_AlphaType, colorType=skia.kRGBA_8888_ColorType, copy=True)
+
+def samp_for(cv):
+    """сглаженная выборка, если холст повёрнут или наклонён; иначе пиксель в пиксель"""
+    m = cv.getTotalMatrix(); return skia.SamplingOptions() if m.isTranslate() or m.isIdentity() else skia.SamplingOptions(skia.CubicResampler.Mitchell())
