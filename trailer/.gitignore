@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+work/cache/
+work/test/
+work/scenes/
+work/tts/
+work/*.wav
+work/*.log
+work/*.so
+work/video_only.mp4
+work/list.txt
+!work/voice.wav
