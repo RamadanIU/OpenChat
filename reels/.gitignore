@@ -1,0 +1,11 @@
+__pycache__/
+work/cache/
+work/test/
+work/chunks/
+work/tts/
+work/motionkit/
+
+work/*.wav
+work/*.log
+work/*.mp4
+work/*.txt.tmp
